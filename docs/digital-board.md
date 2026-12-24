@@ -1,0 +1,31 @@
+# Digital boards
+
+Open Learning, select a course, select **Boards**, then choose **Create digital board**. Instructor controls are limited to the assigned course teacher and workspace managers. Learners must have a current enrollment in a published course.
+
+Draw with mouse, touch or pen, choose ink color/width, undo the last stroke, clear a page or add another page. Completed strokes autosave every two seconds. The status line reports pending work, successful saves and errors. Closing with unsaved work requires an explicit discard confirmation; page reload/closing is protected by a browser unload warning. Export JSON before discarding a conflicted or failed save. Another instructor window cannot silently overwrite a changed revision. An identical retry after a lost save response returns the saved revision.
+
+Draft and ended sessions are hidden from learners. **Start live board** makes the current pages available for authenticated read-only viewing with two-second polling. **End live board** hides them. **Publish saved board** shares saved pages with enrolled learners. Existing authorized viewers keep their last downloaded bytes; as with other downloadable course content, access revocation cannot recall earlier downloads. Polling clears the displayed canvas if access is denied.
+
+Export the selected page as PNG, or all vector pages as native EduVerse JSON. JSON export retains vector pages and background IDs but does not embed background image bytes. It is not a portable complete background backup. Importing board JSON is not implemented. Exports contain saved/local whiteboard content, without classroom audio or video. Board data is private database content, never a public file URL. Status changes are audited without storing drawing contents in audit logs.
+
+Limits: 50 boards per course, 20 pages per board, 500 strokes total, 256 normalized points per stroke, a 1 MB JSON request, and the shared 250 MiB workspace learning storage quota. Long pointer strokes are resampled to fit the point limit. Page coordinates scale with the canvas. Text/shape tools, eraser selection, learner drawing permissions, replay timelines, PDF export and board import remain pending. This release provides instructor drawing and read-only viewing; it is not concurrent collaborative drawing.
+
+Conferencing remains external: instructors schedule approved provider meeting links. Provider provisioning, recording consent controls, audio/video recording, webhook ingestion, retention policies and automatic recording-to-course publication are not connected. They require a provider integration and operational configuration. Starting a board does not start a camera, microphone or conference recording.
+
+Tests: `tests/digital-boards.test.mjs` exercises tenant/role access, session visibility, revision conflicts, retry behavior, validation, physical mouse drawing, autosave, narrow layout and PNG download. Shared learning asset/assignment attachment tests verify storage integration. Apply migrations through 000075 before serving the new application code (`php spark migrate --all`).
+
+Verified locally on 2026-11-29: four board API/browser tests and 18 board response payloads passed; nine managed-learning/assignment-file regression tests passed; all 19 core API tests passed. Route coverage matches all 252 versioned API operations. Evidence: `tmp/digital-board-ui-final.log`, `tmp/digital-board-tests.log`, and the core subtests in `tmp/digital-board-final.log` (that earlier combined run had a board contract hook failure, subsequently corrected and passed in the board-only final log). These checks do not certify production load, every browser/device, or unimplemented conferencing features.
+
+## Image and PDF annotation (migration 000075)
+
+Upload an image or PDF through **Course materials and managed videos**. Open the board, expand **Image or PDF background**, choose a course material and page number, then **Apply background**. Existing ink stays in place. Remove a background to return to white paper. Page backgrounds save with the board and appear for authorized learners. Images keep their aspect ratio and fit inside the board; PDF pages render into a 1600 by 900 white canvas. PNG export includes the visible background and ink. Background controls load course materials only when opened and support all four pages of the 100-asset course limit.
+
+Only the assigned instructor or workspace managers can prepare backgrounds. Materials must belong to the board's course and workspace. Prepared images are private, counted toward the shared learning storage quota, and bounded to 20 per board including replaced backgrounds. PDF page selection is limited to actual pages in the sanitized source, up to ten. Rendering has CPU, memory and wall-clock limits. A learner can retrieve only backgrounds referenced by currently visible pages; prepared but unused or removed backgrounds are denied.
+
+Source materials cannot be deleted while retained by a board. **Delete board** requires confirmation and a current revision, removes all its pages and cached backgrounds, and releases their storage. It leaves source materials intact and permits their later deletion when no other board retains them. Deletion is permanent and audited. Refresh or automatic list refresh removes the deleted session from the course panel.
+
+Background tests cover image pixels in narrow-layout PNG exports, PDF dimensions and invalid page selection, retry reuse, course/workspace isolation, hidden/removed background access, source deletion protection, stale delete conflicts, learner denial and storage cleanup.
+
+Latest background release verification (2026-11-29): all six board tests and 31 typed board response contracts pass (`tmp/board-background-ui-final.log`). The affected combined suite passed all 15 tests, including nine managed-learning/assignment-file regressions (`tmp/board-background-final.log`). All 255 versioned API routes match OpenAPI. Instructor session controls are collapsed under **Session and export actions** to keep drawing tools easier to reach on mobile.
+
+The refreshed Learning workspace opens boards in the **Boards** tab. Start/end/publish/delete controls are under **Session and export actions**. **Focus board** expands the drawing dialog and collapses property panels; **Exit focus view** restores its normal size.
