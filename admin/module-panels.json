@@ -1,0 +1,61 @@
+{
+  "overview": [
+    "role-home"
+  ],
+  "people": [
+    "people"
+  ],
+  "catalogue": [
+    "learning"
+  ],
+  "academic": [
+    "academic",
+    "attendance"
+  ],
+  "attendance": [
+    "attendance"
+  ],
+  "school-holidays": [
+    "school-holidays"
+  ],
+  "agenda": [
+    "agenda"
+  ],
+  "admissions": [
+    "admissions"
+  ],
+  "family": [
+    "family"
+  ],
+  "course-workspace": [
+    "course-workspace"
+  ],
+  "school-exams": [
+    "school-exams"
+  ],
+  "finance": [
+    "finance"
+  ],
+  "report-cards": [
+    "report-cards"
+  ],
+  "operations": [
+    "operations"
+  ],
+  "library": [
+    "library"
+  ],
+  "campus": [
+    "campus"
+  ],
+  "workspace-reporting": [
+    "workspace-reporting"
+  ],
+  "workspace-settings": [
+    "workspace-settings",
+    "profile-invitation"
+  ],
+  "platform-workspaces": [
+    "platform-workspaces"
+  ]
+}
