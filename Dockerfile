@@ -51,4 +51,7 @@ COPY admin-shell.css ./public/admin-shell.css
 COPY shared-hosting.js ./public/shared-hosting.js
 RUN rm -f ./public/robots.txt
 EXPOSE 8080
+# The base image's entrypoint is a /bin/sh script, and sh drops variables with dots in their names
+# (database.default.hostname, app.baseURL) before PHP can read them. Start PHP directly.
+ENTRYPOINT []
 CMD ["php", "-S", "0.0.0.0:8080", "-t", "public", "public/router.php"]
