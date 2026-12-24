@@ -1,0 +1,11 @@
+<section class="panel wide admissions" id="admissions" aria-labelledby="admissions-title" hidden>
+        <div class="panel-top"><div><p class="eyebrow">STUDENT ADMINISTRATION</p><h2 id="admissions-title">Admissions</h2></div><button class="primary" id="admissions-new" type="button">New application</button></div>
+        <div class="admissions-toolbar">
+          <label class="form-field">Application status<select id="admissions-filter"><option value="">All statuses</option><option value="submitted">Submitted</option><option value="admitted">Admitted</option><option value="rejected">Rejected</option></select></label>
+          <button class="text-button" id="admissions-intake" type="button">Manage public intake</button>
+          <a class="text-button" id="admissions-public-link" target="_blank" rel="noopener">Open applicant page</a>
+          <p class="empty" id="admissions-status" role="status"></p>
+        </div>
+        <div id="admissions-list" class="admissions-list"></div>
+        <div class="admissions-toolbar" id="admissions-pages" hidden><button type="button" class="text-button" id="admissions-prev">Previous</button><button type="button" class="text-button" id="admissions-next">Next</button></div>
+      </section>

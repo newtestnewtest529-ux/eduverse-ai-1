@@ -1,0 +1,15 @@
+<section class="panel wide" id="library" aria-labelledby="library-title" hidden>
+        <div class="panel-top"><h2 id="library-title">Library</h2></div>
+        <div class="learning-actions">
+          <button class="text-button" id="library-toggle" type="button">View loans</button>
+          <button class="text-button" id="library-book" type="button" hidden>Add book</button>
+          <button class="text-button" id="library-issue" type="button" hidden>Issue library loan</button>
+        </div>
+        <form id="library-search" class="learning-actions operations-search">
+          <label class="form-field">Search books by title<input name="search" type="search" maxlength="120"></label>
+          <button class="text-button" type="submit">Search</button>
+        </form>
+        <p class="empty" id="library-status" role="status"></p>
+        <div class="admissions-list" id="library-list"></div>
+        <div class="learning-actions"><button class="text-button" id="library-prev" type="button" hidden>Previous library page</button><button class="text-button" id="library-next" type="button" hidden>Next library page</button></div>
+      </section>

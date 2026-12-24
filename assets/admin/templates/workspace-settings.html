@@ -1,0 +1,52 @@
+<section class="panel wide" id="workspace-settings" aria-labelledby="workspace-settings-title" hidden>
+        <h2 id="workspace-settings-title">Workspace setup</h2>
+        <form class="learning-fields" id="workspace-type-form">
+          <label class="form-field">Workspace type<select name="tenant_type" required><option value="">Choose a type</option><option value="school">School</option><option value="coaching_institute">Coaching institute</option><option value="training_center">Training center</option></select></label>
+          <p>Changes the terminology used in academic setup and enrollment. Your existing records stay in this workspace.</p>
+          <p class="form-error" hidden></p>
+          <div class="learning-actions"><button class="primary" type="submit">Save workspace type</button></div>
+        </form>
+        <div id="workspace-invitations">
+          <h2>Invite people</h2>
+          <p>Send an access link to a teacher, learner, guardian, or librarian so they can set their own password.</p>
+          <form class="learning-fields institution-fields" id="workspace-invitation-form">
+            <label class="form-field">Role<select name="role" required><option value="teacher">Teacher</option><option value="student">Learner</option><option value="guardian">Guardian</option><option value="librarian">Librarian</option></select></label>
+            <label class="form-field">Full name<input name="display_name" required minlength="2" maxlength="180" autocomplete="off"></label>
+            <label class="form-field">Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
+            <label class="form-field" id="invitation-reference"><span>Staff number</span><input name="reference" required maxlength="60"></label>
+            <p class="form-error institution-full" role="alert" hidden></p>
+            <p class="institution-full" role="status" hidden></p>
+            <div class="learning-actions institution-full"><button class="primary" type="submit">Send invitation</button><button class="text-button" type="button" id="invitation-revoke">Revoke pending invitation</button></div>
+          </form>
+        </div>
+        <div id="institution-profile">
+          <h2>Institution profile</h2>
+          <p>Optional details. Only administrators in this workspace can view or edit them.</p>
+          <section class="workspace-logo-editor" aria-labelledby="workspace-logo-title"><h3 id="workspace-logo-title">Upload workspace logo</h3><p>PNG, JPEG or WebP · up to 4 MB, 4096 pixels per side and 8 megapixels. We resize within 512 × 256 pixels without cropping or stretching and preserve transparency. Files are converted to PNG.</p><img id="workspace-logo-preview" alt="Workspace logo preview" referrerpolicy="no-referrer" hidden><form id="workspace-logo-form"><label class="form-field">Choose logo image<input type="file" name="logo" accept="image/png,image/jpeg,image/webp" required aria-describedby="workspace-logo-status"></label><div class="learning-actions"><button type="submit" class="primary">Upload logo</button><button type="button" id="workspace-logo-remove" disabled>Remove upload / use saved URL</button></div></form><p id="workspace-logo-status" role="status"></p></section>
+          <form class="learning-fields institution-fields" id="institution-profile-form" hidden>
+            <label class="form-field">Official contact email<input name="contact_email" type="email" maxlength="254" autocomplete="email"></label>
+            <label class="form-field">Official phone<input name="contact_phone" type="tel" maxlength="32" autocomplete="tel" placeholder="+91 98765 43210"></label>
+            <label class="form-field">Street address<input name="address" maxlength="255" autocomplete="street-address"></label>
+            <label class="form-field">City<input name="city" maxlength="100" autocomplete="address-level2"></label>
+            <label class="form-field">State or region<input name="region" maxlength="100" autocomplete="address-level1"></label>
+            <label class="form-field">Postal code<input name="postal_code" maxlength="24" autocomplete="postal-code"></label>
+            <label class="form-field">Country<input name="country" maxlength="80" autocomplete="country-name"></label>
+            <label class="form-field">Scheduling time zone<input name="timezone" maxlength="80" placeholder="UTC" list="institution-timezones"></label>
+            <datalist id="institution-timezones"></datalist>
+            <label class="form-field">Default billing currency<select name="currency"><option value="">Use workspace default (INR)</option><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+            <label class="form-field">Founding date<input name="founded_on" type="date"></label>
+            <label class="form-field">Website URL<input name="website" type="url" maxlength="500" placeholder="https://"></label>
+            <label class="form-field">Logo URL<input name="logo_url" type="url" maxlength="500" placeholder="https://" aria-describedby="institution-logo-help"></label>
+            <p id="institution-logo-help" class="institution-full">Optional alternative to uploading. Use an HTTPS image URL; signed-in users load it from that host. An uploaded logo takes priority until removed.</p>
+            <label class="form-field institution-full">Tagline<input name="tagline" maxlength="180"></label>
+            <p class="form-error institution-full" role="alert" hidden></p>
+            <div class="learning-actions institution-full"><button class="primary" type="submit">Save institution profile</button></div>
+          </form>
+          <p id="institution-profile-status" role="status"></p>
+
+        </div>
+      </section>
+<section class="panel wide setup-invitation" id="profile-invitation" aria-labelledby="profile-invitation-title" hidden>
+        <div><h2 id="profile-invitation-title">Complete your institution profile</h2><p>Add the official contact details, location, and billing currency for this workspace.</p></div>
+        <div class="learning-actions"><a class="primary" href="#institution-profile">Set up profile</a><button class="text-button" type="button" id="profile-skip">Skip for now</button></div>
+      </section>

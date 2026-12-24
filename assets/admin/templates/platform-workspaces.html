@@ -1,0 +1,15 @@
+<section class="panel wide" id="platform-workspaces" aria-labelledby="platform-workspaces-title" hidden>
+        <div class="panel-top"><h2 id="platform-workspaces-title">Platform workspaces</h2></div>
+        <p>Manage workspace access and calendar subscriptions.</p>
+        <form class="learning-actions operations-search" id="platform-search">
+          <label class="form-field">Workspace name or slug<input name="search" type="search" maxlength="100"></label>
+          <button class="primary" type="submit">Search workspaces</button>
+        </form>
+        <p class="empty" id="platform-status" role="status"></p>
+        <div class="admissions-list" id="platform-list"></div>
+        <div class="learning-actions"><button class="text-button" id="platform-prev" type="button" hidden>Previous workspaces</button><button class="text-button" id="platform-next" type="button" hidden>Next workspaces</button></div>
+        <section id="platform-history" aria-labelledby="platform-history-title" hidden>
+          <h3 id="platform-history-title" tabindex="-1">Access history</h3>
+          <div class="admissions-list" id="platform-events"></div>
+        </section>
+      </section>

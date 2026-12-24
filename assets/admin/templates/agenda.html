@@ -1,0 +1,54 @@
+<section class="panel wide role-home" id="agenda" aria-labelledby="agenda-title" hidden>
+        <div class="panel-top"><h2 id="agenda-title" tabindex="-1">Agenda</h2></div>
+        <details class="agenda-calendar" id="agenda-calendar">
+          <summary>Subscribe in your calendar</summary>
+          <p>Add your private link using your calendar app’s subscription option. Anyone with the link can see the next 90 days of your agenda.</p>
+          <p id="agenda-calendar-status" role="status"></p>
+          <div class="learning-actions">
+            <button class="primary" id="agenda-calendar-create" type="button" hidden>Create calendar link</button>
+            <button class="text-button" id="agenda-calendar-revoke" type="button" hidden>Revoke calendar link</button>
+          </div>
+          <div id="agenda-calendar-link" hidden>
+            <label class="form-field">Private calendar URL<input type="url" readonly spellcheck="false" autocomplete="off"></label>
+            <button class="text-button" type="button">Copy calendar URL</button>
+          </div>
+        </details>
+        <section class="agenda-reminders" aria-labelledby="agenda-reminders-title">
+          <div class="panel-top"><h3 id="agenda-reminders-title">Reminders</h3><button class="text-button" id="agenda-reminder-refresh" type="button">Refresh reminders</button></div>
+          <p id="agenda-reminder-status" role="status"></p>
+          <div id="agenda-reminder-items" class="agenda-list"></div>
+          <div class="learning-actions" id="agenda-reminder-pages" hidden><button class="text-button" type="button" id="agenda-reminder-prev" hidden>Previous reminders</button><button class="text-button" type="button" id="agenda-reminder-next" hidden>Next reminders</button></div>
+          <details id="agenda-reminder-settings" hidden>
+            <summary>Reminder preferences</summary>
+            <p>Choose how early reminders appear in your agenda.</p>
+            <form class="agenda-filters" id="agenda-reminder-form">
+              <label class="form-field"><span id="reminder-session-label">Class sessions</span><select name="session" aria-labelledby="reminder-session-label"></select></label>
+              <label class="form-field"><span id="reminder-assignment-label">Assignment deadlines</span><select name="assignment" aria-labelledby="reminder-assignment-label"></select></label>
+              <label class="form-field"><span id="reminder-exam-label">School exam openings</span><select name="exam" aria-labelledby="reminder-exam-label"></select></label>
+              <label class="form-field"><span id="reminder-quiz-label">Course quiz openings</span><select name="quiz" aria-labelledby="reminder-quiz-label"></select></label>
+              <label class="form-field"><span id="reminder-exam-close-label">School exam closings</span><select name="exam_close" aria-labelledby="reminder-exam-close-label"></select></label>
+              <label class="form-field"><span id="reminder-quiz-close-label">Course quiz closings</span><select name="quiz_close" aria-labelledby="reminder-quiz-close-label"></select></label>
+              <button class="primary" type="submit">Save reminders</button>
+            </form>
+            <p id="agenda-reminder-feedback" role="status"></p>
+            <form class="learning-actions" id="agenda-email-form" hidden>
+              <label><input type="checkbox" name="enabled"> Email me when reminders are due</label>
+              <button class="primary" type="submit">Save email preference</button>
+            </form>
+            <p id="agenda-email-status" role="status"></p>
+          </details>
+        </section>
+        <form class="agenda-filters" id="agenda-filters">
+          <label class="form-field">From date<input type="date" name="start" required></label>
+          <label class="form-field">Date range<select name="days"><option value="7">7 days</option><option value="30">30 days</option></select></label>
+          <label class="form-field">Activity type<select name="kind">
+            <option value="all">All activities</option><option value="session">Sessions</option><option value="assignment">Assignment deadlines</option><option value="holiday">Holidays</option>
+            <optgroup label="School exams"><option value="exam">School exam openings</option><option value="exam_close">School exam deadlines</option></optgroup>
+            <optgroup label="Course quizzes"><option value="quiz">Course quiz openings</option><option value="quiz_close">Course quiz deadlines</option></optgroup>
+          </select></label>
+          <button class="primary" type="submit">Show activities</button>
+        </form>
+        <p id="agenda-status" role="status"></p>
+        <div id="agenda-items" class="agenda-list"></div>
+        <div class="learning-actions"><button class="text-button" id="agenda-prev" type="button" hidden>Previous activities</button><button class="text-button" id="agenda-next" type="button" hidden>Next activities</button></div>
+      </section>

@@ -1,0 +1,20 @@
+<article class="panel" id="academic"><div class="panel-top"><div><p class="eyebrow">ACADEMICS</p><h2>Ready to configure</h2></div><button class="text-button" data-open="year" data-institute-label="Add training cycle">Add academic year</button></div><div class="flow"><div><b class="step purple">1</b><span><strong>Academic structure</strong><small data-institute-label="Training cycles, subjects, programs, and batches">Years, subjects, classes, and sections</small></span></div><div><b class="step blue">2</b><span><strong>Teaching &amp; learning</strong><small>Courses, lessons, attendance, assignments</small></span></div><div><b class="step green">3</b><span><strong>Outcomes</strong><small>Exams, progress, certificates, reports</small></span></div></div></article>
+<section class="panel wide school" id="attendance" aria-labelledby="attendance-title">
+        <div class="panel-top"><div><p class="eyebrow">ACADEMICS</p><h2 id="attendance-title">Attendance register</h2></div><button class="text-button" id="attendance-export" type="button" hidden>Export CSV</button></div>
+        <details class="learning-module" id="teaching-access" hidden>
+          <summary data-institute-label="Instructor batch access">Teacher section access</summary>
+          <p data-institute-label="A teaching assignment grants access to the selected batch and subject.">A teaching assignment grants access to the selected section and subject.</p>
+          <button class="text-button" id="teaching-add" type="button" data-institute-label="Assign instructor to batch">Assign teacher to section</button>
+          <p class="empty" id="teaching-status" role="status"></p>
+          <div id="teaching-list" class="admissions-list"></div>
+          <div class="learning-actions"><button class="text-button" id="teaching-prev" type="button" hidden>Previous assignments</button><button class="text-button" id="teaching-next" type="button" hidden>Next assignments</button></div>
+        </details>
+        <section id="attendance-help" class="attendance-help" hidden aria-labelledby="attendance-help-title"><h3 id="attendance-help-title">Before you take attendance</h3><p>Prepare your academic structure, add learners, enroll them in the correct section or batch, then schedule a session. The session date must fall on or after their enrollment date.</p><div id="attendance-setup-checklist"></div><p><strong>Taking attendance:</strong> choose a class or batch session below, then select Present, Absent, Late, or Excused for each learner. Each change saves automatically; there is no separate Save attendance button. Wait for the saved confirmation before leaving.</p></section>
+        <div class="school-actions" id="school-actions" hidden></div>
+        <label id="session-picker" class="form-field" hidden><span data-institute-label="Batch session">Class session</span>
+          <select id="class-session"></select>
+        </label>
+        <button type="button" class="text-button" id="school-reschedule" hidden>Reschedule session</button>
+        <p class="empty" id="school-status" role="status">Loading attendance…</p>
+        <div id="school-roster" class="school-roster"></div>
+      </section>

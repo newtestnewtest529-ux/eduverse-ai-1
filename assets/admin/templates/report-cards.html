@@ -1,0 +1,25 @@
+<section class="panel wide" id="report-cards" aria-labelledby="report-cards-title" hidden>
+        <div class="panel-top report-controls">
+          <div><p class="eyebrow">ACADEMIC RECORDS</p><h2 id="report-cards-title" data-institute-label="Learner report cards">School report cards</h2></div>
+          <button class="text-button" id="report-grading" type="button" hidden>Grading scales</button>
+        </div>
+        <div class="report-controls report-filters">
+          <label class="form-field">Student<select id="report-student" aria-label="Report student"></select></label>
+          <label class="form-field"><span data-institute-label="Training cycle">Academic year</span><select id="report-year" aria-label="Report academic year" data-institute-aria="Report training cycle" disabled></select></label>
+          <label class="form-field">Report version<select id="report-view" aria-label="Report version" disabled>
+            <option value="live">Live preview</option><option value="published" disabled>Published report</option>
+          </select></label>
+        </div>
+        <div class="learning-actions report-controls" id="report-pagination" hidden><button class="text-button" id="report-previous" type="button">Previous students</button><button class="text-button" id="report-next" type="button">Next students</button></div>
+        <p class="empty report-controls" id="report-status" role="status"></p>
+        <div class="learning-actions report-controls" id="report-actions" hidden>
+          <button class="primary" id="report-pdf" type="button">Download report card PDF</button>
+          <button class="text-button" id="report-xlsx" type="button">Download report card Excel</button>
+          <button class="text-button" id="report-print" type="button">Print report card</button>
+          <button class="text-button" id="report-csv" type="button">Export report card CSV</button>
+          <button class="text-button" id="report-publish" type="button" hidden>Publish report card</button>
+          <button class="text-button" id="report-withdraw" type="button" hidden>Withdraw report card</button>
+          <button class="text-button" id="report-history" type="button" hidden>Publication history</button>
+        </div>
+        <article class="report-sheet" id="report-sheet" aria-label="Report card preview" hidden></article>
+      </section>

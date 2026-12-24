@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EduVerse AI · Command Center</title>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/portal.css"><link rel="stylesheet" href="/school.css"><link rel="stylesheet" href="/form-errors.css"><link rel="stylesheet" href="/admissions.css">
+  <link rel="stylesheet" href="/learning.css">
+  <link rel="stylesheet" href="/report-cards.css">
+<link rel="stylesheet" href="/admin-shell.css"></head>
+<body>
+
+  <main>
+    <header><div class="crumb workspace-identity"><img id="workspace-logo" alt="" width="32" height="32" referrerpolicy="no-referrer" hidden><div><span id="tenantName">Your institution</span><em> / </em>Command center</div></div><div class="header-actions"><button class="quiet" id="signOut">Sign out</button><span class="avatar" id="avatar">EV</span></div></header>
+    <div id="admin-shell"><p role="status">Loading workspace…</p></div>
+    <div class="content" id="overview" hidden><div id="portal-module-stash" hidden></div>
+    </div>
+  </main>
+  <dialog id="modal"><form method="dialog" id="recordForm"><button class="close" type="button" id="closeModal" aria-label="Close">×</button><p class="eyebrow" id="modalEyebrow">CREATE</p><h2 id="modalTitle">Create record</h2><div id="fields"></div><p id="formError" class="form-error" hidden></p><button class="primary" value="default" type="submit">Save record</button></form></dialog>
+  <dialog id="admissions-dialog" aria-labelledby="admissions-dialog-title">
+    <form id="admissions-form">
+      <button class="close" type="button" aria-label="Close application">×</button>
+      <h2 id="admissions-dialog-title"></h2>
+      <div id="admissions-detail"></div>
+      <div id="admissions-fields"></div>
+      <p id="admissions-error" class="form-error" role="alert" hidden></p>
+      <button class="primary" type="submit" hidden></button>
+    </form>
+  </dialog>
+  <dialog id="learning-dialog" aria-labelledby="learning-dialog-title">
+    <form id="learning-form">
+      <button class="close" type="button" aria-label="Close learning editor">×</button>
+      <h2 id="learning-dialog-title"></h2>
+      <div class="learning-fields"></div>
+      <p class="form-error" hidden></p>
+      <button class="primary" type="submit">Save</button>
+    </form>
+  </dialog>
+  <dialog id="fees-dialog" aria-labelledby="fees-dialog-title">
+    <form id="fees-form">
+      <button class="close" type="button" aria-label="Close invoice editor">×</button>
+      <h2 id="fees-dialog-title"></h2>
+      <div class="learning-fields" id="fees-controls"></div>
+      <p class="form-error" hidden></p>
+      <button class="primary" type="submit" hidden>Save</button>
+    </form>
+  </dialog>
+  <dialog id="quiz-dialog" aria-labelledby="quiz-dialog-title">
+    <form id="quiz-form">
+      <button class="close" type="button" aria-label="Close quiz">×</button>
+      <h2 id="quiz-dialog-title"></h2>
+      <p id="quiz-session-status" role="status" hidden></p>
+      <div class="learning-fields" id="quiz-fields"></div>
+      <p class="form-error" hidden></p>
+      <div class="learning-actions">
+        <button class="text-button" type="button" id="quiz-save-progress" hidden>Save answers</button>
+        <button class="primary" type="submit">Save quiz</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="family-dialog" aria-labelledby="family-dialog-title">
+    <form id="family-form">
+      <button class="close" type="button" aria-label="Close family editor">×</button>
+      <h2 id="family-dialog-title"></h2>
+      <div id="family-fields" class="learning-fields"></div>
+      <p class="form-error" hidden></p>
+      <button class="primary" type="submit">Save</button>
+    </form>
+  </dialog>
+  <dialog id="teaching-dialog" aria-labelledby="teaching-dialog-title">
+    <form id="teaching-form">
+      <button class="close" type="button" aria-label="Close teaching access editor">×</button>
+      <h2 id="teaching-dialog-title"></h2>
+      <div id="teaching-fields" class="learning-fields"></div>
+      <p class="form-error" hidden></p>
+      <button class="primary" type="submit">Save assignment</button>
+    </form>
+  </dialog>
+  <dialog id="report-publication-dialog" aria-labelledby="report-publication-title">
+    <form id="report-publication-form">
+      <button class="close" type="button" aria-label="Close publication dialog">×</button>
+      <h2 id="report-publication-title"></h2>
+      <div id="report-publication-fields" class="learning-fields"></div>
+      <p class="form-error" hidden></p>
+      <button class="primary" type="submit">Save</button>
+    </form>
+  </dialog>
+  <dialog id="operations-dialog" aria-labelledby="operations-title">
+    <form id="operations-form">
+      <button class="close" type="button" aria-label="Close operations editor">×</button>
+      <h2 id="operations-title"></h2>
+      <div class="learning-fields" id="operations-fields"></div>
+      <p class="form-error" hidden></p>
+      <button class="primary" type="submit">Save</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div><script src="/form-errors.js"></script><script src="/admin/workspace-base.js"></script><script src="/portal.js"></script><script src="/admin/downloads.js"></script><script type="module" src="/admin/main.js"></script>
+</body></html>
