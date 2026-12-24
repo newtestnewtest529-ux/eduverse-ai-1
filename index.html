@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>EduVerse AI · Learning, in focus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#home" aria-label="EduVerse AI home"><span class="brand-mark">e</span><span>eduverse<span class="brand-ai">.ai</span></span></a>
+      <div class="workspace"><div class="school-mark">N</div><div><strong>Northstar Academy</strong><small>School workspace</small></div><span class="chevron">⌄</span></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <a class="nav-item active" href="#home"><span class="nav-icon">▦</span>Overview</a>
+        <a class="nav-item" href="#courses"><span class="nav-icon">▤</span>My courses <span class="nav-count">4</span></a>
+        <a class="nav-item" href="#schedule"><span class="nav-icon">▦</span>Schedule</a>
+        <a class="nav-item" href="#assignments"><span class="nav-icon">☷</span>Assignments <span class="nav-dot"></span></a>
+        <a class="nav-item" href="#progress"><span class="nav-icon">◔</span>Progress</a>
+      </nav>
+      <div class="nav-label second-label">YOUR SPACE</div>
+      <nav class="nav-list" aria-label="Personal navigation">
+        <a class="nav-item" href="#tutor"><span class="nav-icon">✳</span>AI study buddy <span class="new-tag">NEW</span></a>
+        <a class="nav-item" href="#library"><span class="nav-icon">▣</span>Study library</a>
+        <a class="nav-item" href="#community"><span class="nav-icon">♧</span>Community</a>
+      </nav>
+      <div class="sidebar-bottom"><div class="help-card"><div class="help-spark">✳</div><strong>A little help goes a long way</strong><p>Your AI study buddy is ready whenever you are.</p><a href="#tutor">Meet your buddy <span>↗</span></a></div><a class="nav-item settings" href="#settings"><span class="nav-icon">⚙</span>Settings</a><button class="profile"><span class="avatar avatar-small">AS</span><span><strong>Arjun Sharma</strong><small>Grade 10 · Student</small></span><span class="chevron">···</span></button></div>
+    </aside>
+    <main class="main-content" id="home">
+      <header class="topbar"><button class="menu-button" id="menuButton" aria-label="Toggle menu">☰</button><div class="breadcrumb">My workspace <span>/</span> <strong>Overview</strong></div><div class="top-actions"><button class="icon-button" aria-label="Search" id="searchButton">⌕</button><button class="icon-button notification-button" aria-label="Notifications" id="notificationButton">♧<i></i></button><span class="top-divider"></span><button class="profile top-profile"><span class="avatar avatar-small">AS</span><span class="chevron">⌄</span></button></div></header>
+      <div class="page-wrap">
+        <section class="welcome-row"><div><div class="date-line"><span class="sun-icon">☀</span> Your workspace today</div><h1>Good morning, Arjun <span class="wave">✦</span></h1><p class="welcome-subtitle">Small steps today, big things tomorrow.</p></div><button class="primary-button" id="continueButton"><span>▶</span> Continue learning</button></section>
+        <section class="hero-card"><div class="hero-copy"><span class="eyebrow"><span class="pulse"></span> YOUR WEEKLY FOCUS</span><h2>You’re finding<br>your <em>learning rhythm.</em></h2><p>Set aside time for a focused study session and track your progress.</p><button class="hero-button" id="focusButton">Start a focus session <span>↗</span></button></div><div class="hero-art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="art-book">✦</div><div class="art-note note-one">Focus sessions</div><div class="art-note note-two">Keep learning</div><div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✧</div></div><div class="hero-index">01 <span>—</span> 04</div></section>
+        <section class="stats-grid" aria-label="Your learning at a glance"><article class="stat-card"><div class="stat-top"><span>ENROLLED COURSES</span></div><div class="stat-value"><span data-metric="enrolled_courses">—</span> <small>courses</small></div></article><article class="stat-card"><div class="stat-top"><span>FOCUS TIME THIS WEEK</span></div><div class="stat-value"><span data-metric="focus_minutes_this_week">—</span> <small>minutes</small></div></article><article class="stat-card"><div class="stat-top"><span>LESSONS COMPLETED</span></div><div class="stat-value"><span data-metric="lessons_completed">—</span> <small>lessons</small></div></article><article class="stat-card"><div class="stat-top"><span>FOCUS STREAK</span></div><div class="stat-value"><span data-metric="focus_streak_days">—</span> <small>days</small></div></article></section><p id="metrics-status" role="status"></p>
+        <section class="content-grid"><div class="panel courses-panel" id="courses"><div class="panel-heading"><div><h3>Pick up where you left off</h3><p>A little progress adds up.</p></div><a href="#courses" class="text-link">All courses <span>↗</span></a></div><div class="course-list"><article class="course-row"><div class="course-visual math-visual"><span>∑</span><i>✳</i></div><div class="course-info"><div class="course-category">MATHEMATICS <span>·</span> UNIT 04</div><h4>Quadratic equations</h4><div class="course-meta"><span>Lesson 3 of 8</span><span>35 min left</span></div><div class="course-progress"><span style="width:42%"></span></div></div><button class="round-play" aria-label="Continue Quadratic equations">▶</button></article><article class="course-row"><div class="course-visual science-visual"><span>⌬</span><i>✦</i></div><div class="course-info"><div class="course-category">SCIENCE <span>·</span> UNIT 02</div><h4>Cellular biology</h4><div class="course-meta"><span>Lesson 5 of 6</span><span>20 min left</span></div><div class="course-progress"><span style="width:80%"></span></div></div><button class="round-play" aria-label="Continue Cellular biology">▶</button></article></div></div>
+        <div class="right-column"><div class="panel schedule-panel" id="schedule"><div class="panel-heading compact"><div><h3>7-day schedule</h3><p id="dashboard-schedule-status" role="status">Loading schedule…</p></div><a href="/portal#agenda" class="text-link">Open agenda</a></div><div id="dashboard-schedule-items"></div></div><div class="panel task-panel" id="assignments"><div class="panel-heading compact"><div><h3 id="dashboard-tasks-title">Next steps</h3><p id="dashboard-tasks-status" role="status">Loading next steps…</p></div><button class="text-link" id="dashboard-preview-refresh" type="button">Refresh</button></div><div id="dashboard-tasks-items"></div></div></div></section>
+        <section class="ai-strip" id="tutor"><span class="ai-strip-icon">✳</span><div><strong>Curious about something?</strong><p>Ask your AI study buddy to explain it a different way.</p></div><button id="askButton">Ask a question <span>↗</span></button></section>
+        <footer>Made for curious minds <span>✦</span><span class="footer-right">A better way to learn, one day at a time.</span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

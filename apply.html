@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Admissions · EduVerse AI</title>
+  <link rel="stylesheet" href="/auth.css">
+  <link rel="stylesheet" href="/form-errors.css">
+  <link rel="stylesheet" href="/admissions.css">
+</head>
+<body>
+  <main class="public-admissions">
+    <header>
+      <a class="brand" href="/sign-in"><span>e</span>eduverse<i>.ai</i></a>
+      <p class="eyebrow">ADMISSIONS</p>
+      <h1 id="institution">Apply for admission</h1>
+      <p id="intake-status" role="status">Checking for open academic years…</p>
+    </header>
+    <div class="public-admissions-grid">
+      <form class="card" id="application-form" hidden>
+        <h2>New application</h2>
+        <label>Academic year<select name="academic_year_id" required></select></label>
+        <label>Requested grade<input name="requested_grade" maxlength="40" required></label>
+        <label>Applicant name<input name="applicant_name" autocomplete="name" minlength="2" maxlength="180" required></label>
+        <label>Applicant email<input name="applicant_email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label>Date of birth (optional)<input name="date_of_birth" type="date" autocomplete="bday"></label>
+        <fieldset>
+          <legend>Guardian contact (optional)</legend>
+          <label>Guardian name<input name="guardian_name" maxlength="180"></label>
+          <label>Relationship<input name="relationship" maxlength="40"></label>
+          <label>Guardian email<input name="guardian_email" type="email" maxlength="254"></label>
+          <label>Guardian phone<input name="guardian_phone" type="tel" maxlength="40"></label>
+        </fieldset>
+        <p class="error" id="application-error" hidden></p>
+        <button type="submit">Submit application</button>
+      </form>
+      <section class="card" id="receipt" aria-labelledby="receipt-heading" hidden>
+        <h2 id="receipt-heading" tabindex="-1">Application submitted</h2>
+        <p>Reference <strong id="receipt-number"></strong></p>
+        <label>Private tracking code<input id="receipt-code" type="text" readonly></label>
+        <p>Save this code now. You will need it to check your status, and it cannot be retrieved from this page later.</p>
+      </section>
+      <form class="card" id="tracking-form" hidden>
+        <h2>Check application status</h2>
+        <label>Private tracking code<input name="tracking_code" required spellcheck="false" autocomplete="off" maxlength="48" pattern="[A-Fa-f0-9]{48}"></label>
+        <p class="error" id="tracking-error" hidden></p>
+        <button type="submit">Check status</button>
+        <div id="tracking-result" role="status"></div>
+      </form>
+      <form class="card" id="document-form" enctype="multipart/form-data" hidden>
+        <h2>Application documents</h2>
+        <p>Upload up to five PDFs, 2 MB each, while your application is under review.</p>
+        <label>Document type<select name="document_type" aria-label="Document type" required>
+          <option value="">Choose document type…</option>
+          <option value="identity">Identity document</option>
+          <option value="academic_record">Academic record</option>
+          <option value="other">Other supporting document</option>
+        </select></label>
+        <label>PDF file<input type="file" name="document" accept="application/pdf,.pdf" required></label>
+          <label>Replace a rejected document (optional)<select name="replace_document_id" aria-label="Replace a rejected document"><option value="">Upload a new document</option></select></label>
+          <input type="hidden" name="replace_revision" value="">
+        <p class="error" id="document-error" hidden></p>
+        <button type="submit">Upload PDF</button>
+        <div id="document-result" role="status"></div>
+      </form>
+    </div>
+  </main>
+  <script src="/form-errors.js"></script>
+  <script src="/apply.js"></script>
+</body>
+</html>

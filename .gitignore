@@ -1,0 +1,21 @@
+.env
+node_modules/
+.qa-python/
+__pycache__/
+/tmp/demo-workflow/
+
+# Private deployment archives and generated keys stay local.
+releases/
+
+# Secrets and generated mobile artifacts
+.env.*
+!.env.example
+*.key
+*.keystore
+*.jks
+credentials.json
+mobile/.expo/
+mobile/.test-build/
+mobile/dist/
+mobile/dist-native/
+mobile/test-results/

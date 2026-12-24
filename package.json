@@ -1,0 +1,19 @@
+{
+  "name": "eduverse-quality-checks",
+  "private": true,
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "1.58.2"
+  },
+  "scripts": {
+    "test:api": "node --test tests/api.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs",
+    "build:admin": "node scripts/build-admin.mjs",
+    "test:finance-parity": "node --test tests/finance-web-parity.test.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

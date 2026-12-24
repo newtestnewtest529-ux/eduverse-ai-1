@@ -1,0 +1,18 @@
+.git
+node_modules
+.qa-python
+__pycache__
+*.pem
+*.p12
+*.pfx
+
+# Runtime secrets must never enter the build context.
+.env
+tmp
+
+# Private deployment archives and generated keys stay local.
+releases/
+
+# Mobile builds and documentation are not PHP deployment inputs.
+mobile/
+output/

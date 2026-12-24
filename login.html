@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Sign in · EduVerse AI</title>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/auth.css">
+  <link rel="stylesheet" href="/form-errors.css">
+  <script src="/form-errors.js" defer></script>
+  <script src="/auth.js" defer></script>
+</head>
+<body>
+  <header class="mobile-auth-header"><a class="brand" href="/"><span aria-hidden="true">e</span>eduverse<i>.ai</i></a></header>
+  <main class="shell">
+    <section class="intro">
+      <a class="brand" href="/"><span aria-hidden="true">e</span>eduverse<i>.ai</i></a>
+      <div class="intro-copy">
+        <p class="eyebrow">Connected learning</p>
+        <p class="intro-title">Run your institution with <em>clarity.</em></p>
+        <p>One workspace for academics, learning, people, and operations.</p>
+      </div>
+      <div class="modules"><span>Academics</span><span>Learning</span><span>People</span><span>Finance</span></div>
+    </section>
+    <div class="card-wrap">
+      <p class="auth-notice" id="auth-unavailable">Enable JavaScript to sign in or create a workspace. If it’s already enabled, reload this page.</p>
+      <form class="card" id="loginForm" aria-labelledby="login-title" method="post" action="/api/v1/auth/login">
+        <div>
+          <p class="eyebrow">Welcome back</p>
+          <h1 id="login-title">Sign in to your workspace</h1>
+          <p class="subcopy">Use your institution’s workspace slug and your account details.</p>
+        </div>
+        <label>Workspace slug<input autocomplete="off" autocapitalize="none" spellcheck="false" name="tenant_slug" required pattern="[\-a-zA-Z0-9_]+" maxlength="100" placeholder="northstar-academy" aria-describedby="login-slug-help"></label>
+        <p id="login-slug-help" class="field-help">Use the short ID chosen when your institution registered. Ask your workspace administrator if you’re unsure.</p>
+        <label>Email address<input autocomplete="username" name="email" required type="email" maxlength="254" placeholder="you@school.edu"></label>
+        <div class="password-field">
+          <label for="login-password">Password</label>
+          <input id="login-password" autocomplete="current-password" name="password" required type="password" maxlength="128">
+          <button class="password-toggle" type="button" aria-controls="login-password" hidden>Show password</button>
+        </div>
+        <input type="hidden" name="device_name" value="Browser">
+        <p class="error" id="formError" hidden></p>
+        <p class="hint" id="login-recovery" hidden><a href="/#getting-started">Get help finding your workspace slug</a></p>
+        <button class="submit" type="submit" disabled>Sign in</button>
+        <p class="hint"><button class="link-button" id="showRecovery" type="button" disabled>Forgot password or need an invitation link?</button></p>
+        <p class="hint">New institution? <button class="link-button" type="button" id="showRegister" disabled>Create a workspace</button></p>
+      </form>
+      <form class="card" id="recoveryForm" aria-labelledby="recovery-title" method="post" action="/api/v1/auth/recovery" hidden>
+        <div><h1 id="recovery-title">Recover account access</h1><p class="subcopy">Enter your workspace slug and the email address on your account.</p></div>
+        <label>Workspace slug<input name="tenant_slug" required maxlength="100" pattern="[\-a-zA-Z0-9_]+" autocapitalize="none" autocomplete="off"></label>
+        <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+        <p class="error" id="recoveryError" hidden></p>
+        <p id="recoveryStatus" class="field-help" role="status" hidden></p>
+        <button class="submit" type="submit" disabled>Send access link</button>
+        <p class="hint"><button class="link-button" type="button" data-back-to-login disabled>Back to sign in</button></p>
+      </form>
+      <form class="card" id="accessForm" aria-labelledby="access-title" method="post" action="/api/v1/auth/access-link" hidden>
+        <div><h1 id="access-title">Set your password</h1><p class="subcopy" id="access-workspace"></p></div>
+        <label>New password<input name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"></label>
+        <p class="field-help">Use at least 12 characters.</p>
+        <p class="error" id="accessError" hidden></p>
+        <button class="submit" type="submit" disabled>Save password</button>
+        <p class="hint"><button class="link-button" id="requestAnotherLink" type="button" disabled>Request a new link</button></p>
+        <p class="hint"><button class="link-button" type="button" data-back-to-login disabled>Back to sign in</button></p>
+      </form>
+      <form class="card" id="registerForm" aria-labelledby="register-title" method="post" action="/api/v1/auth/register" hidden>
+        <div>
+          <p class="eyebrow">Create workspace</p>
+          <h1 id="register-title">Set up EduVerse AI</h1>
+          <p class="subcopy">You’ll become the organization owner.</p>
+        </div>
+        <label>Organization name<input name="tenant_name" autocomplete="organization" required minlength="2" maxlength="180" placeholder="Northstar Academy"></label>
+        <label>Workspace type<select name="tenant_type" required><option value="school">School</option><option value="coaching_institute">Coaching institute</option><option value="training_center">Training center</option></select></label>
+        <label>Workspace slug<input name="tenant_slug" autocomplete="off" autocapitalize="none" spellcheck="false" required minlength="2" pattern="[\-a-zA-Z0-9_]+" maxlength="100" placeholder="northstar-academy" aria-describedby="register-slug-help"></label>
+        <p id="register-slug-help" class="field-help">Use 2–100 letters, numbers, hyphens, or underscores.</p>
+        <label>Your name<input name="display_name" autocomplete="name" required minlength="2" maxlength="180" placeholder="Aarav Singh"></label>
+        <label>Email address<input name="email" autocomplete="email" required type="email" maxlength="254" placeholder="you@school.edu"></label>
+        <div class="password-field">
+          <label for="register-password">Password</label>
+          <input id="register-password" name="password" required type="password" minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="password-help">
+          <button class="password-toggle" type="button" aria-controls="register-password" hidden>Show password</button>
+        </div>
+        <p id="password-help" class="field-help">Use at least 12 characters and at most 72 bytes. Some characters use more than one byte.</p>
+        <p class="error" id="registerError" hidden></p>
+        <button class="submit" type="submit" disabled>Create workspace</button>
+        <p class="hint">Already have access? <button class="link-button" type="button" id="showLogin" disabled>Sign in</button></p>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

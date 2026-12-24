@@ -1,0 +1,82 @@
+.school [hidden] { display: none; }
+.role-home[hidden] { display: none; }
+.role-home { border-top: 3px solid var(--violet); }
+.role-home .panel-top { align-items: center; gap: .75rem; }
+#role-home-status:empty { display: none; }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .85rem; margin-top: .8rem; }
+.home-card { min-width: 0; padding: .9rem; border: 1px solid var(--line); border-radius: 10px; background: #faf9fe; overflow-wrap: anywhere; }
+.home-card h3 { margin: 0; font-size: 1rem; }
+.home-card p, .home-card li { margin: .45rem 0; color: #4d5368; font-size: .875rem; }
+.home-card ul { padding-left: 1.1rem; }
+.home-card a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; color: #5242ba; }
+.agenda-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; padding: .8rem 0 .35rem; }
+.agenda-filters label { flex: 1 1 9rem; min-width: 0; }
+.agenda-list { display: grid; gap: .55rem; }
+.agenda-event { overflow-wrap: anywhere; padding: .65rem .85rem; border: 1px solid var(--line); border-radius: 8px; background: #faf9fe; }
+.agenda-event summary { cursor: pointer; font-weight: 750; padding-block: .25rem; }
+.agenda-event small { color: #4d5368; margin-inline-start: .4rem; }
+.agenda-event a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; color: #5242ba; }
+.agenda-reminders { margin: .8rem 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 8px; }
+.agenda-reminders h3 { margin: 0; font-size: 1rem; }
+.agenda-reminders p { margin-block: .45rem; }
+.agenda-reminders p:empty { display: none; }
+#agenda-email-form { align-items: center; padding: .65rem 0 0; }
+#agenda-email-form[hidden] { display: none; }
+.agenda-calendar { margin-block: .8rem; padding: .7rem 1rem; border: 1px solid var(--line); border-radius: 8px; }
+.agenda-calendar summary { cursor: pointer; font-weight: 700; }
+.agenda-calendar p { margin-block: .6rem; }
+.agenda-calendar p:empty { display: none; }
+#agenda-calendar-link { margin-top: .65rem; }
+#agenda-calendar-link input { min-width: 0; width: 100%; }
+#agenda-calendar-link button { min-height: 2.75rem; }
+#agenda-reminder-settings { margin-top: .75rem; }
+#agenda-reminder-settings summary { cursor: pointer; font-weight: 700; padding-block: .3rem; }
+#agenda-reminder-pages[hidden] { display: none; }
+#agenda-reminder-count { margin-inline-start: auto; padding: .12rem .42rem; border-radius: 1rem; background: #eeebff; color: #3d2c9e; font-size: .75rem; }
+.workspace-identity { display: flex; align-items: center; gap: .5rem; min-width: 0; margin-inline: .45rem; }
+.workspace-identity > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-identity img { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 8px; object-fit: contain; background: white; }
+.setup-invitation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; border-left: 4px solid var(--violet); }
+.setup-invitation .primary { display: inline-flex; align-items: center; text-decoration: none; }
+#institution-profile, #workspace-invitations { border-top: 1px solid var(--line); padding-top: 1rem; scroll-margin-top: 1rem; }
+.institution-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .8rem 0; }
+.institution-fields input, .institution-fields select { min-width: 0; }
+.institution-full { grid-column: 1 / -1; }
+#platform-history { margin-top: 1rem; }
+@media (max-width: 650px) {
+  .institution-fields { grid-template-columns: minmax(0, 1fr); }
+}
+.school-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.school-actions button { border: 1px solid var(--line); padding: .65rem .8rem; border-radius: 8px; }
+.school .form-field { max-width: 34rem; margin-top: 1rem; }
+.school select { background: white; }
+#session-picker select { width: 100%; min-width: 0; }
+.school-roster { display: grid; gap: .55rem; }
+.attendance-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, auto); gap: .75rem; align-items: center; padding: .75rem; border-radius: 8px; background: #f5f6fb; font-size: .875rem; }
+.attendance-row span { overflow-wrap: anywhere; }
+.attendance-row small { display: block; color: #58617a; margin-top: .25rem; }
+.attendance-row select { width: 100%; padding: .5rem; border: 1px solid #dfe2ea; border-radius: 6px; }
+.bulk-picker { margin: .8rem 0; padding: .7rem; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.bulk-picker p { font-size: .875rem; color: #47516b; margin: .55rem 0; }
+.bulk-choices { max-height: 12rem; overflow: auto; }
+.bulk-choices label { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .35rem; overflow-wrap: anywhere; }
+.bulk-choices input { width: auto; flex-shrink: 0; }
+.operations-search { padding: .4rem 0; align-items: end; }
+.operations-card { padding: .85rem; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
+.operations-card h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.operations-card p { margin: .4rem 0; line-height: 1.5; }
+.operations-card .message-body { white-space: pre-wrap; }
+#messages { margin-top: 1.25rem; }
+#operations-dialog { width: min(94vw, 520px); }
+#operations-dialog h2 { margin: 0; padding-right: 1.5rem; }
+@media (max-width: 650px) {
+  aside.mobile-open { display: flex; top: 68px; width: min(248px, 90vw); z-index: 2; box-shadow: 0 12px 30px #20234330; overflow-y: auto; }
+  .header-actions .quiet { display: inline-block; }
+}
+
+#library [hidden]{display:none}#library .learning-actions{flex-wrap:wrap;gap:12px}#library .learning-actions .form-field{max-width:160px}
+
+.payment-ledger-entries { font-size: 1rem; min-width: 0; }
+.payment-ledger-entries p { margin: .45rem 0; }
+.payment-ledger-entries .text-button { font-size: .875rem; min-height: 44px; }
+#finance .learning-actions { flex-wrap: wrap; gap: 12px; }

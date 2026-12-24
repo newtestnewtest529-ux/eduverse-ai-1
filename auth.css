@@ -1,0 +1,49 @@
+:root { font-family: "DM Sans", system-ui, sans-serif; color: #25233b; background: #f6f7fb; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.shell { min-height: 100vh; display: grid; grid-template-columns: 1.1fr .9fr; }
+.intro { background: #292a4d; color: white; padding: 4.2rem clamp(2rem, 8vw, 8rem); display: flex; flex-direction: column; }
+.brand { font: 800 1.35rem Manrope, system-ui, sans-serif; text-decoration: none; color: white; letter-spacing: -.06em; }
+.brand span { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; background: #6250d0; border-radius: .55rem; margin-right: .5rem; font-size: 1.25rem; }
+.brand i { font-style: normal; color: #d2caff; }
+.intro-copy { margin: auto 0 2rem; max-width: 35rem; }
+.eyebrow { font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: #533ab6; font-weight: 800; margin: 0 0 .7rem; }
+.intro .eyebrow { color: #d2caff; }
+.intro-title { font: 800 clamp(2.4rem, 5vw, 4.8rem)/1.05 Manrope, system-ui, sans-serif; letter-spacing: -.07em; margin: 0 0 1.2rem; }
+.intro-title em { color: #d2caff; font-style: normal; }
+.intro-copy > p:last-child { color: #e0e0ef; font-size: 1.05rem; line-height: 1.65; }
+.modules { display: flex; gap: .55rem; flex-wrap: wrap; }
+.modules span { font-size: .875rem; padding: .5rem .8rem; border: 1px solid #ffffff2f; border-radius: 999px; color: #e0e0ef; }
+.card-wrap { display: grid; align-content: center; justify-items: center; gap: 1rem; padding: 2rem; min-width: 0; }
+.card { width: min(100%, 28rem); display: grid; gap: .85rem; background: white; border: 1px solid #e1deed; padding: 2rem; border-radius: 1rem; box-shadow: 0 1rem 3rem #22253a10; }
+.card h1 { font: 800 1.55rem/1.2 Manrope, system-ui, sans-serif; letter-spacing: -.04em; margin: 0; }
+.subcopy { font-size: 1rem; line-height: 1.55; color: #55546c; margin: .55rem 0 .45rem; }
+label { font-size: .9rem; font-weight: 700; display: grid; gap: .35rem; }
+input, select { width: 100%; min-width: 0; min-height: 2.75rem; font: 400 1rem/1.25 "DM Sans", system-ui, sans-serif; border: 1px solid #828096; border-radius: .55rem; padding: .65rem .75rem; color: #25233b; background: white; }
+input::placeholder { color: #666478; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #5942c4; outline-offset: 3px; }
+.intro a:focus-visible, .mobile-auth-header a:focus-visible { outline-color: #e5deff; }
+.submit { background: #5842c4; color: white; border: 0; border-radius: .55rem; min-height: 2.8rem; padding: .65rem; font: 700 .95rem "DM Sans", system-ui, sans-serif; cursor: pointer; }
+.submit:hover { background: #4833aa; }
+button:disabled { opacity: .65; cursor: wait; }
+.hint { font-size: .875rem; color: #55546c; text-align: center; margin: 0; }
+.hint a { color: #5138b2; font-weight: 700; }
+.link-button, .password-toggle { border: 0; background: transparent; color: #5138b2; font: 700 .875rem "DM Sans", system-ui, sans-serif; cursor: pointer; min-height: 2.75rem; padding: .25rem .35rem; }
+.link-button { text-decoration: underline; }
+.password-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .45rem; }
+.password-field label, .password-field .field-error { grid-column: 1 / -1; }
+.password-toggle { grid-row: 2; grid-column: 2; border: 1px solid #828096; border-radius: .55rem; padding-inline: .6rem; }
+.password-field input { grid-row: 2; grid-column: 1; }
+.password-field:has(button[hidden]) input { grid-column: 1 / -1; }
+.field-help { font-size: .875rem; line-height: 1.45; color: #55546c; margin: -.55rem 0 0; }
+.error, .auth-notice { font-size: .9rem; line-height: 1.45; color: #8e272b; background: #fff0f0; padding: .65rem; border-radius: .4rem; margin: 0; }
+.auth-success { margin: 0; padding: .7rem; background: #e6f5ee; color: #244c3b; border-radius: .45rem; }
+.mobile-auth-header { display: none; }
+@media (max-width: 760px) {
+  .shell { grid-template-columns: 1fr; min-height: 0; }
+  .intro { display: none; }
+  .mobile-auth-header { display: block; background: #292a4d; padding: 1rem 1.15rem; }
+  .card-wrap { padding: 1rem; }
+  .card { padding: 1.2rem; }
+}

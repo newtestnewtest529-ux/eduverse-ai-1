@@ -1,0 +1,144 @@
+(() => {
+  const urls=new Set(),loads=new Set();
+  const el=(tag,value)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=value;return node;};
+  const action=(label,click)=>{const node=el('button',label);node.type='button';node.onclick=click;return node;};
+  function cleanup(){for(const controller of loads)controller.abort();loads.clear();for(const [url,video,load,note] of urls){video.pause();video.removeAttribute('src');video.load();video.hidden=true;load.hidden=false;load.disabled=false;note.textContent='Video released. Load it again when ready.';URL.revokeObjectURL(url);}urls.clear();}
+  window.addEventListener('pagehide',cleanup);
+  const stash=document.querySelector('#portal-module-stash');if(stash)new MutationObserver(records=>{if(records.some(record=>[...record.addedNodes].some(node=>node.id==='course-workspace')))cleanup();}).observe(stash,{childList:true});
+  function richEditor(content){
+    let values;try{values=JSON.parse(content);}catch{values=null;}if(!Array.isArray(values))values=[{type:'paragraph',text:''}];
+    const host=el('fieldset');host.className='learning-block-editor';host.append(el('legend','Rich lesson blocks'));const list=el('div');host.append(list);
+    function draw(){list.replaceChildren();values.forEach((block,index)=>{
+      const group=el('fieldset');group.append(el('legend','Block '+(index+1)));const type=el('select');type.setAttribute('aria-label','Block '+(index+1)+' type');for(const name of ['paragraph','heading','callout','practice'])type.add(new Option(name,name));type.value=block.type;type.onchange=()=>{block.type=type.value;if(type.value==='practice'){block.choices=['','',''];block.answer=0;block.explanation='';}else{delete block.choices;delete block.answer;delete block.explanation;}draw();};group.append(type);
+      const label=el('label','Block '+(index+1)+' text');const text=el('textarea');text.required=true;text.maxLength=4000;text.value=block.text||'';text.oninput=()=>block.text=text.value;label.append(text);group.append(label);
+      if(block.type==='practice'){
+        block.choices.forEach((choice,n)=>{const label=el('label','Block '+(index+1)+' choice '+(n+1)),input=el('input');input.required=true;input.maxLength=300;input.value=choice;input.oninput=()=>block.choices[n]=input.value;label.append(input);group.append(label);});
+        const label=el('label','Correct practice choice');const answer=el('select');block.choices.forEach((_,n)=>answer.add(new Option('Choice '+(n+1),n)));answer.value=block.answer;answer.onchange=()=>block.answer=Number(answer.value);label.append(answer);group.append(label);
+        const feedback=el('label','Practice explanation'),input=el('textarea');input.maxLength=2000;input.value=block.explanation||'';input.oninput=()=>block.explanation=input.value;feedback.append(input);group.append(feedback);
+        if(block.choices.length<5)group.append(action('Add practice choice',()=>{block.choices.push('');draw();}));if(block.choices.length>2)group.append(action('Remove last practice choice',()=>{block.choices.pop();block.answer=Math.min(block.answer,block.choices.length-1);draw();}));
+      }
+      const controls=el('div');controls.className='learning-actions';if(index)controls.append(action('Move block '+(index+1)+' up',()=>{[values[index-1],values[index]]=[values[index],values[index-1]];draw();}));if(index<values.length-1)controls.append(action('Move block '+(index+1)+' down',()=>{[values[index+1],values[index]]=[values[index],values[index+1]];draw();}));if(values.length>1)controls.append(action('Remove block '+(index+1),()=>{values.splice(index,1);draw();}));group.append(controls);list.append(group);
+    });add.disabled=values.length>=20;}
+    const add=action('Add content block',()=>{values.push({type:'paragraph',text:''});draw();});host.append(add,el('p','Practice checks provide local feedback only. They do not award marks or prove lesson completion.'));draw();return {host,value:()=>JSON.stringify(values)};
+  }
+  function rich(content){
+    const host=el('div');host.className='learning-rich-content';let blocks;try{blocks=JSON.parse(content);}catch{host.textContent='This rich lesson could not be displayed.';return host;}
+    for(const [index,block] of blocks.entries()){
+      if(block.type!=='practice'){const node=el(block.type==='heading'?'h4':block.type==='callout'?'aside':'p',block.text);if(block.type==='callout')node.className='learning-callout';host.append(node);continue;}
+      const group=el('fieldset');group.className='learning-practice';group.append(el('legend',block.text));let selected=null;
+      const practiceName='practice_'+crypto.randomUUID();block.choices.forEach((choice,n)=>{const label=el('label'),input=el('input');input.type='radio';input.name=practiceName;input.onchange=()=>{selected=n;for(const sibling of group.querySelectorAll('input'))if(sibling!==input)sibling.checked=false;};label.append(input,document.createTextNode(choice));group.append(label);});
+      const result=el('p');result.setAttribute('role','status');group.append(action('Check practice answer',()=>{result.textContent=selected===null?'Choose an answer first.':selected===block.answer?'Correct. '+block.explanation:'Try again. '+block.explanation;}),result,el('small','Practice only - no grade is recorded.'));host.append(group);
+    }
+    return host;
+  }
+  function video(id){
+    const host=el('div');host.className='learning-video';const note=el('p','Private course video. Load it when ready; playback does not automatically mark this lesson complete.');const player=el('video');player.controls=true;player.playsInline=true;player.preload='metadata';player.setAttribute('aria-label','Course lesson video');player.hidden=true;
+    const load=action('Load private video',async()=>{load.disabled=true;note.textContent='Loading private video...';for(const entry of [...urls])if(entry[1]===player){URL.revokeObjectURL(entry[0]);urls.delete(entry);}const controller=new AbortController();loads.add(controller);try{const response=await fetch('/api/v1/learning/assets/'+id+'/content',{signal:controller.signal,headers:{Authorization:'Bearer '+token,'X-Tenant-Slug':tenant}});if(!response.ok)throw new Error('Video is unavailable. Check your course access or retry.');const blob=await response.blob();if(!host.isConnected||host.closest('#portal-module-stash')){load.disabled=false;note.textContent='Load the video again when ready.';return;}const url=URL.createObjectURL(blob);urls.add([url,player,load,note]);player.src=url;player.hidden=false;load.hidden=true;note.textContent='Use the player controls to watch and seek. Mark complete when you finish.';}catch(error){note.textContent=error.name==='AbortError'?'Video loading cancelled. Load again when ready.':error.message;load.disabled=false;}finally{loads.delete(controller);}});player.onerror=()=>{note.textContent='This video could not be played. Retry loading it or ask your instructor for another format.';load.hidden=false;load.disabled=false;};host.append(note,load,player);return host;
+  }
+  function mount({courseId,author,host,tabs,api,post,edit,field,text,button,refresh}){
+    const path='/learning/courses/'+courseId;
+    function lazy(label,render){
+      const group=label==='Digital board sessions'?'boards':label==='Live classrooms'?'live':label==='Course content import and export'?'settings':null;
+      if(tabs&&group){const section=el('section'),body=el('div');section.className='learning-delivery-section';section.append(el('h3',label),body);tabs.panes[group].append(section);tabs.onOpen(group,async()=>{body.textContent='Loading...';try{body.replaceChildren();await render(body);}catch(error){body.replaceChildren(el('p',error.message),action('Retry loading',()=>{body.replaceChildren();render(body).catch(e=>window.portalLegacy.notify(e.message));}));}});return;}
+const section=el('details');section.className='learning-module learning-delivery-section';const body=el('div');section.append(el('summary',label),body);let loaded=false;section.addEventListener('toggle',()=>{if(section.open&&!loaded){loaded=true;render(body).catch(error=>{body.replaceChildren(el('p',error.message),action('Retry loading',()=>{loaded=false;section.open=false;section.open=true;}));});}});host.append(section);}
+    lazy('Digital board sessions',async body=>{
+      const list=el('div');
+      async function open(id){try{if(!window.openDigitalBoard){await new Promise((resolve,reject)=>{const script=el('script');script.src='/digital-board.js';script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('Board could not load. Retry.'));};document.head.append(script);});}await window.openDigitalBoard({id,api,post,courseId,onDeleted:load});}catch(error){window.portalLegacy.notify(error.message);}}
+      async function load(){const result=await api(path+'/boards');list.replaceChildren();if(!result.data.length)list.append(el('p','No board sessions available.'));for(const row of result.data){const card=el('article');card.className='learning-classroom-card';card.append(el('h4',row.title),el('p',row.status),action('Open board '+row.title,()=>open(row.id)));list.append(card);}}
+      if(author)body.append(action('Create digital board',()=>{const key=crypto.randomUUID();edit('Create digital board',[field('title','Board title','')],data=>post(path+'/boards',{title:data.title,request_key:key}),async result=>{await load();await open(result.id);});}));
+      body.append(el('p','Saved whiteboard pages with instructor drawing and read-only learner viewing. Board exports do not contain classroom audio or video.'),list,action('Refresh boards',()=>load().catch(error=>window.portalLegacy.notify(error.message))));await load();
+    });
+    if(author)lazy('Course content import and export',async body=>{
+      const note=el('p','Export a native EduVerse JSON package or review a package before adding draft modules. Learners, grades, quizzes, assignments, assets and classroom links are not transferred. Video lessons become reattachment placeholders.');note.setAttribute('role','status');
+      const exportButton=action('Export course content',async()=>{
+        exportButton.disabled=true;note.textContent='Preparing course content...';
+        try{const result=await api(path+'/content-package');const url=URL.createObjectURL(new Blob([JSON.stringify(result.package)],{type:'application/json'})),link=el('a');link.href=url;link.download='course-content.eduverse.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);note.textContent='Exported '+result.summary.modules+' modules and '+result.summary.lessons+' lessons. '+result.summary.video_placeholders+' video placeholders. Resource links are retained; check sharing rights before reuse.';}
+        catch(error){note.textContent=error.message;}finally{exportButton.disabled=false;}
+      });
+      body.append(note,exportButton,action('Import course content',()=>{
+        let packageData=null,reviewToken=null,key=null,generation=0;
+        const upload=field('content_package','Course package JSON','','file'),file=upload.querySelector('input');file.accept='.json,application/json';
+        const preview=el('section');preview.className='learning-package-preview';preview.setAttribute('aria-label','Content import review');const status=el('p');status.setAttribute('role','status');
+        const submit=document.querySelector('#learning-form [type=submit]');
+        function invalidate(){generation++;packageData=null;reviewToken=null;key=null;preview.replaceChildren();submit.disabled=true;}
+        file.onchange=()=>{invalidate();status.textContent='Preview the selected file before importing.';};
+        const review=action('Preview content import',async()=>{
+          invalidate();const current=generation;review.disabled=true;status.textContent='Validating package and target course...';
+          try{const chosen=file.files[0];if(!chosen)throw new Error('Choose a course package JSON file.');if(chosen.size>8388608)throw new Error('Course packages must be 8 MB or less.');let parsed;try{parsed=JSON.parse((await chosen.text()).replace(/^\uFEFF/,''));}catch{throw new Error('This file is not valid JSON.');}
+            const result=await post(path+'/content-import/preview',{package:parsed});if(current!==generation||!file.isConnected||!document.querySelector('#learning-dialog').open)return;
+            packageData=parsed;reviewToken=result.review_token;key=crypto.randomUUID();status.textContent='Package validated. No course content has been changed.';
+            preview.append(el('h3','Import into '+result.target_title),el('p','Source package: '+packageData.title),el('p','Add '+result.summary.modules+' new modules and '+result.summary.lessons+' draft lessons. Existing modules, enrollment and progress will be retained.'));
+            if(result.summary.video_placeholders)preview.append(el('p',result.summary.video_placeholders+' video lessons need authorized files reattached after import. No video bytes or source asset IDs are transferred.'));
+            if(result.summary.external_links)preview.append(el('p',result.summary.external_links+' external resource links will be retained. Verify that you have permission to reuse them.'));
+            const modules=el('details');modules.append(el('summary','Modules to add'));const list=el('ul');list.className='learning-package-modules';for(const module of result.summary.module_preview)list.append(el('li',module.title+' | '+module.lessons+' lessons'));modules.append(list);preview.append(modules);
+            const label=el('label'),confirm=el('input');confirm.type='checkbox';confirm.name='package_confirmed';confirm.required=true;confirm.onchange=()=>submit.disabled=!confirm.checked;label.append(confirm,document.createTextNode('I reviewed this package and want to add draft modules to this course.'));preview.append(label);
+          }catch(error){if(current===generation)status.textContent=error.message;}finally{review.disabled=false;}
+        });
+        edit('Import course content',[upload,text('p','Native EduVerse JSON v1; up to 8 MB, 100 modules and 500 lessons. Imported lessons remain drafts. SCORM/ZIP packages and media binaries are not accepted.'),review,status,preview],()=>{
+          if(!packageData||!reviewToken||!preview.querySelector('input[name=package_confirmed]')?.checked)throw new Error('Preview the package and confirm adding its draft modules first.');
+          return post(path+'/content-import',{package:packageData,review_token:reviewToken,request_key:key,confirmed:true});
+        },async result=>{await refresh();window.portalLegacy.notify('Imported '+result.modules+' modules and '+result.lessons+' draft lessons. Receipt #'+result.id+'. Review lessons before publishing.');},'Import draft modules');submit.disabled=true;
+      }));
+    });
+    lazy(author?'Course materials and managed videos':'Course materials',async body=>{
+      let page=1;const list=el('div'),controls=el('div');controls.className='learning-actions';const previous=action('Previous materials',()=>{page--;load();}),next=action('Next materials',()=>{page++;load();});controls.append(previous,next);
+      if(author)body.append(action('Upload course asset',()=>{
+        const kind=field('kind','Asset type','material','select',[['material','Course material'],['video','Managed MP4 video']]);const upload=field('file','Course file','','file');const input=upload.querySelector('input');input.accept='.pdf,.txt,.png,.jpg,.jpeg,.webp,.mp4';const publish=field('published','Material visibility','0','select',[['0','Draft'],['1','Published to enrolled learners']]);const key=crypto.randomUUID();
+        kind.querySelector('select').onchange=()=>{publish.hidden=kind.querySelector('select').value==='video';publish.querySelector('select').value='0';};
+        edit('Upload course asset',[kind,upload,publish,text('p','MP4 H.264/AAC up to 25 MB and two hours; materials up to 4 MB. 100 assets per course, 250 MB learning storage per workspace. Videos become available through published video lessons.')],async data=>{
+          const file=input.files[0];if(!file)throw new Error('Choose a course file.');if(file.size>(data.kind==='video'?25:4)*1024*1024)throw new Error('This file exceeds the selected asset size limit.');const form=new FormData();form.append('file',file);form.append('kind',data.kind);form.append('published',data.kind==='video'?'0':data.published);form.append('request_key',key);const response=await fetch('/api/v1'+path+'/assets',{method:'POST',headers:{Authorization:'Bearer '+token,'X-Tenant-Slug':tenant},body:form});const result=await response.json();if(!response.ok)throw new Error(Object.values(result.messages||{}).join(' ')||'Upload failed.');
+        },load);
+      }));body.append(list,controls);
+      async function load(){list.textContent='Loading assets...';try{const result=await api(path+'/assets?page='+page);list.replaceChildren();if(author)list.append(el('p',Math.round(result.storage.used_bytes/1024/1024)+' / 250 MB workspace learning storage used'));if(!result.data.length)list.append(el('p','No course materials available in this view.'));
+        for(const asset of result.data){const row=el('article');row.className='learning-asset-row';row.append(el('strong',asset.name),el('small',asset.kind+' | '+Math.ceil(asset.bytes/1024)+' KB | '+(asset.kind==='video'?'Lesson-controlled visibility':Number(asset.published)?'Published':'Draft')));
+          row.append(action(asset.kind==='video'?'Preview video':'Download '+asset.name,async()=>{if(asset.kind==='video'){if(!row.querySelector('.learning-video'))row.append(video(asset.id));return;}try{const response=await fetch('/api/v1/learning/assets/'+asset.id+'/content',{headers:{Authorization:'Bearer '+token,'X-Tenant-Slug':tenant}});if(!response.ok)throw new Error('Download unavailable.');const url=URL.createObjectURL(await response.blob()),link=el('a');link.href=url;link.download=asset.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(error){window.portalLegacy.notify(error.message);}}));
+          if(author){if(asset.kind==='material')row.append(action(Number(asset.published)?'Make material draft':'Publish material',async()=>{try{await post('/learning/assets/'+asset.id,{revision:Number(asset.revision),published:!Number(asset.published)},'PUT');await load();}catch(error){window.portalLegacy.notify(error.message);}}));row.append(action('Remove asset '+asset.name,async()=>{if(!confirm('Remove this course asset? Referenced videos cannot be removed.'))return;try{await post('/learning/assets/'+asset.id,{revision:Number(asset.revision)},'DELETE');await load();}catch(error){window.portalLegacy.notify(error.message);}}));}list.append(row);
+        }previous.disabled=page===1;next.disabled=page*25>=result.meta.total;
+      }catch(error){list.replaceChildren(el('p',error.message),action('Retry assets',load));}}
+      await load();
+    });
+    lazy('Live classrooms',async body=>{
+      let page=1;const list=el('div'),controls=el('div');controls.className='learning-actions';const previous=action('Previous classrooms',()=>{page--;load();}),next=action('Next classrooms',()=>{page++;load();});controls.append(previous,next);
+      function editor(row){const key=crypto.randomUUID(),local=value=>{const date=new Date(value);return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);};const start=row?.starts_at||new Date(Date.now()+3600000).toISOString(),end=row?.ends_at||new Date(Date.now()+7200000).toISOString();edit(row?'Edit live classroom':'Schedule live classroom',[field('title','Classroom title',row?.title||''),field('starts_at','Starts (your local time)',local(start),'datetime-local'),field('ends_at','Ends (your local time)',local(end),'datetime-local'),field('join_url','Provider meeting URL',row?.join_url||'','url'),text('p','Use a meeting you have created with your classroom provider. This platform schedules and gates the link; provider moderation, recording and participant security remain external.')],data=>post(row?'/learning/classrooms/'+row.id:path+'/classrooms',{...data,starts_at:new Date(data.starts_at).toISOString().replace('.000Z','Z'),ends_at:new Date(data.ends_at).toISOString().replace('.000Z','Z'),...(row?{revision:Number(row.revision)}:{request_key:key})},row?'PUT':'POST'),load);}
+      if(author)body.append(action('Schedule live classroom',()=>editor(null)));body.append(el('p','Join opens 15 minutes before the start and closes at the end. Times below use your device timezone. Provider security is required; requesting a link is not attendance.'),action('Refresh classroom availability',()=>load()),list,controls);
+      async function load(){list.textContent='Loading classrooms...';try{const result=await api(path+'/classrooms?page='+page);list.replaceChildren();if(!result.data.length)list.append(el('p','No live classrooms scheduled.'));for(const row of result.data){const card=el('article');card.className='learning-classroom-card';card.append(el('h4',row.title),el('p',new Date(row.starts_at).toLocaleString()+' - '+new Date(row.ends_at).toLocaleString()),el('p',Number(row.cancelled)?'Cancelled':row.join_available?'Join window open':'Outside join window'));
+        if(!Number(row.cancelled)){const join=action('Request classroom join link',async()=>{join.disabled=true;try{const result=await post('/learning/classrooms/'+row.id+'/join',{});const link=el('a','Open classroom on provider');link.href=result.join_url;link.target='_blank';link.rel='noopener noreferrer';card.querySelector('a')?.remove();card.append(link);}catch(error){window.portalLegacy.notify(error.message);}finally{join.disabled=false;}});join.disabled=!row.join_available;card.append(join);}
+        if(author){card.append(action('Edit classroom '+row.title,()=>editor(row)));card.append(action(Number(row.cancelled)?'Restore classroom':'Cancel classroom',async()=>{try{await post('/learning/classrooms/'+row.id,{revision:Number(row.revision),cancelled:!Number(row.cancelled)},'PUT');await load();}catch(error){window.portalLegacy.notify(error.message);}}));}list.append(card);
+      }previous.disabled=page===1;next.disabled=page*25>=result.meta.total;}catch(error){list.replaceChildren(el('p',error.message),action('Retry classrooms',load));}}
+      await load();
+    });
+  }
+  async function downloadAnswer(file){
+    const response=await fetch('/api/v1/learning/assignment-files/'+file.id+'/content',{headers:{Authorization:'Bearer '+token,'X-Tenant-Slug':tenant}});
+    if(!response.ok)throw new Error('This assignment file is unavailable. Check your access and reload the assignment.');const url=URL.createObjectURL(await response.blob()),link=el('a');link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function downloads(files=[],prefix='Download '){const host=el('div');host.className='learning-answer-downloads';for(const file of files)host.append(action(prefix+file.name,()=>downloadAnswer(file).catch(error=>window.portalLegacy.notify(error.message))));return host;}
+  async function answer({assignment,api,post,edit,field,text,refresh,isCurrent}){
+    try{
+      const path='/learning/assignments/'+assignment.id,snapshot=await api(path+'/files');if(!isCurrent()||window.adminPortal?.active()!=='course-workspace')return;
+      const answer=field('submission_text','Your answer',snapshot.submission_text,'textarea');answer.querySelector('textarea').required=false;answer.querySelector('textarea').disabled=!snapshot.can_submit;
+      const group=el('fieldset');group.className='learning-answer-files';group.append(el('legend','Answer attachments'));
+      const fileLabel=field('answer_file','Attachment file','','file'),input=fileLabel.querySelector('input');input.required=false;input.accept='.pdf,.txt,.png,.jpg,.jpeg,.webp';
+      const status=el('p');status.setAttribute('role','status');const list=el('div');let uploading=false,key=crypto.randomUUID();const selected=new Set(snapshot.attachments.map(file=>Number(file.id))),files=new Map([...snapshot.attachments,...snapshot.unused].map(file=>[Number(file.id),file])),unused=new Set(snapshot.unused.map(file=>Number(file.id)));
+      const submit=document.querySelector('#learning-form [type=submit]');input.onchange=()=>{key=crypto.randomUUID();status.textContent=input.files.length?'Upload the selected file before submitting, or clear the selection.':'';};
+      function draw(){const count=el('p',selected.size+' / 3 files selected');list.replaceChildren(count);for(const [id,file] of files){const row=el('div');row.className='learning-answer-file';const label=el('label'),checkbox=el('input');checkbox.type='checkbox';checkbox.checked=selected.has(id);checkbox.disabled=!snapshot.can_submit;checkbox.setAttribute('aria-label','Attach '+file.name);checkbox.onchange=()=>{if(checkbox.checked&&selected.size>=3){checkbox.checked=false;status.textContent='Choose up to three attachments.';return;}if(checkbox.checked)selected.add(id);else selected.delete(id);count.textContent=selected.size+' / 3 files selected';status.textContent=selected.size?'Attachment selection updated. Submit your answer to save it.':'No attachments selected. Enter an answer or select a file.';};label.append(checkbox,document.createTextNode(file.name+' | '+Math.ceil(file.bytes/1024)+' KB'));row.append(label,action('Preview upload '+file.name,()=>downloadAnswer(file).catch(error=>status.textContent=error.message)));
+        if(unused.has(id))row.append(action('Discard upload '+file.name,async()=>{if(uploading||!confirm('Discard this unused private upload?'))return;try{await post('/learning/assignment-files/'+id,{},'DELETE');unused.delete(id);selected.delete(id);files.delete(id);draw();}catch(error){status.textContent=error.message;}}));else row.append(el('small','Retained with submitted answer history. Uncheck to omit it from the next revision.'));list.append(row);}}
+      const upload=action('Upload answer file',async()=>{
+        if(uploading)return;const file=input.files[0];if(!file){status.textContent='Choose an attachment file first.';return;}if(file.size>4194304){status.textContent='Assignment attachments must be 4 MB or less.';return;}
+        uploading=true;submit.disabled=true;upload.disabled=true;input.disabled=true;status.textContent='Uploading and validating the private file...';
+        try{const body=new FormData();body.append('file',file);body.append('request_key',key);const response=await fetch('/api/v1'+path+'/files',{method:'POST',headers:{Authorization:'Bearer '+token,'X-Tenant-Slug':tenant},body});const result=await response.json();if(!response.ok)throw new Error(Object.values(result.messages||{}).join(' ')||result.error?.message||'Upload failed. Retry or reload the assignment.');const id=Number(result.file.id);files.set(id,result.file);unused.add(id);if(selected.size<3)selected.add(id);input.value='';key=crypto.randomUUID();draw();status.textContent=selected.has(id)?'File uploaded privately and selected. Submit your answer to attach it.':'File uploaded privately. Uncheck another file, then select this one to attach it.';}
+        catch(error){status.textContent=error.message;}finally{uploading=false;submit.disabled=false;upload.disabled=false;input.disabled=false;}
+      });
+      const clear=action('Clear selected file',()=>{if(!uploading){input.value='';key=crypto.randomUUID();status.textContent='File selection cleared. Uploaded drafts remain below.';}});
+      group.append(text('p',snapshot.can_submit?'Submit text, up to three processed PDF/text/image files, or both. Each file is limited to 4 MB; PDFs to ten pages. Uploads stay private until submitted. Unused uploads can be discarded; submitted files remain with version history.':'This answer is read-only. Submitted files are retained with version history. You can discard unused private uploads below.'),fileLabel,upload,clear,status,list);draw();
+      edit((snapshot.can_submit?'Submit ':'Review attachments for ')+assignment.title,[answer,group],data=>{
+        if(!snapshot.can_submit)throw new Error('This assignment no longer accepts revisions.');
+        if(uploading||input.files.length)throw new Error('Finish uploading or clear the selected file before submitting.');
+        return post(path+'/submission',{submission_text:data.submission_text||'',attachment_ids:[...selected],expected_version:snapshot.current_version},'PUT');
+      },refresh);
+      if(!snapshot.can_submit){submit.hidden=true;fileLabel.hidden=true;upload.hidden=true;clear.hidden=true;status.textContent='Read-only answer. You can download retained files and discard unused uploads.';}
+    }catch(error){window.portalLegacy.notify(error.message);}
+  }
+
+  window.learningDeliveryUI={richEditor,rich,video,mount,cleanup,answer,downloads};
+})();
