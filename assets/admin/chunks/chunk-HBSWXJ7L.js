@@ -1,0 +1,1 @@
+function a(t){let e=t.effective_theme;document.documentElement.dataset.palette=["violet","ocean","forest","slate"].includes(e.palette)?e.palette:"violet",document.documentElement.dataset.density=e.density==="compact"?"compact":"comfortable",document.documentElement.dataset.textSize=e.text_size==="large"?"large":"standard",window.portalTheme=t}export{a};
