@@ -190,14 +190,14 @@
       const student = field('student_id','Student',{options:data.map(row=>[row.id,row.display_name+' · '+row.student_number]),value:String(seed?.student_id || '')});
       const search = field('invoice_search','Find invoice learner',{maxLength:100}); search.querySelector('input').required=false;
       const searchButton = button('Search invoice learners',async()=>{
-        if(submit.disabled)return;searchButton.disabled=true;
+        if(submit.disabled)return;searchButton.disabled=true;student.querySelector('select').disabled=true;
         try{const selected=student.querySelector('select'), previous=selected.value, label=selected.selectedOptions[0]?.textContent;
           const result=await api('/fees/students?search='+encodeURIComponent(search.querySelector('input').value.trim()));
           selected.replaceChildren(new Option('Choose…',''));
           result.data.forEach(row=>selected.add(new Option(row.display_name+' · '+row.student_number,row.id)));
           if(previous&&!result.data.some(row=>String(row.id)===previous))selected.add(new Option(label,previous));selected.value=previous;
           notify(result.data.length ? 'Learner choices updated. Select the learner before reviewing.' : 'No matching learners. Refine the search.');
-        }catch(failure){notify(failure.message);}finally{searchButton.disabled=false;}
+        }catch(failure){notify(failure.message);}finally{searchButton.disabled=false;student.querySelector('select').disabled=false;}
       });
       if(seed?.student_id && !data.some(row=>String(row.id)===String(seed.student_id)) && learnerLabel){student.querySelector('select').add(new Option(learnerLabel,seed.student_id,true,true));}
       const edit = button('Edit invoice review',()=>{if(submit.disabled || pendingInvoice())return;snapshot=null;controls.hidden=false;form.querySelector('.df-extension-host')?.removeAttribute('hidden');form.querySelector('[data-invoice-review]')?.remove();submit.textContent='Review invoice';});
