@@ -44,6 +44,7 @@ COPY assessment-worker.sh reminder-worker.sh ./
 COPY scripts/sign-report-pdf.py ./scripts/sign-report-pdf.py
 COPY scripts/sanitize-form-pdf.py ./scripts/sanitize-form-pdf.py
 COPY scripts/render-board-pdf.py ./scripts/render-board-pdf.py
+COPY mobile-demo.html ./public/mobile-demo.html
 COPY router.php ./public/router.php
 COPY --from=admin-build /build/assets/admin ./public/admin
 COPY --from=admin-build /build/assets/admin/portal.html ./app/Views/pages/portal.html
@@ -55,3 +56,4 @@ EXPOSE 8080
 # (database.default.hostname, app.baseURL) before PHP can read them. Start PHP directly.
 ENTRYPOINT []
 CMD ["php", "-S", "0.0.0.0:8080", "-t", "public", "public/router.php"]
+

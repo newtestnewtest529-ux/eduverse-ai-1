@@ -2,6 +2,9 @@
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $path = preg_replace('#^/index\.php#', '', $path) ?: '/';
+if ($path === '/mobile-demo' || $path === '/mobile-demo/') {
+    $path = '/mobile-demo.html';
+}
 $file = __DIR__ . $path;
 
 if ($path !== '/' && is_file($file)) {
@@ -15,3 +18,4 @@ if ($path !== '/' && is_file($file)) {
 }
 
 require __DIR__ . '/index.php';
+
