@@ -60,9 +60,18 @@ function nextSetupStep(steps) {
     ['course-workspace', 'Learning content', steps.lesson],
   ].find(step => !step[2]);
 }
-function SetupGuide({ navigate }) {
+function SetupGuide({ openStep }) {
   const [steps, setSteps] = useState(window.portalSetupSteps || null);
   const [expanded, setExpanded] = useState(false);
+  const [opening, setOpening] = useState('');
+  const [openError, setOpenError] = useState('');
+  async function open(key) {
+    if (opening) return;
+    setOpening(key); setOpenError('');
+    try { await openStep(key, steps); }
+    catch (error) { setOpenError(error.message || 'This step could not open. Please try again.'); }
+    finally { setOpening(''); }
+  }
   useEffect(() => { const listener = event => setSteps(event.detail); document.addEventListener('setup:loaded', listener); return () => document.removeEventListener('setup:loaded', listener); }, []);
   const tasks = [
     ['workspace-settings', 'Institution profile', 'Confirm official email, time zone, and currency.', steps?.profile],
@@ -78,17 +87,18 @@ function SetupGuide({ navigate }) {
   if (complete) return <section className="panel admin-setup-guide admin-setup-complete" aria-label="Workspace setup checklist">
     <div className="admin-setup-complete-label"><span aria-hidden="true">&#10003;</span><div><h2>Initial setup complete</h2><p role="status">{completed} of {tasks.length} setup steps complete</p></div></div>
     <details open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}><summary>Review completed setup ({completed})</summary>
-      <ol>{tasks.map(([key, title, help]) => <li key={key}><button onClick={() => navigate(key)}>{title}</button><p>{help}</p></li>)}</ol>
+      <ol>{tasks.map(([key, title, help]) => <li key={key}><button type="button" disabled={!!opening} onClick={() => open(key)}>{title}</button><p>{help}</p></li>)}</ol>
       <p>These checks confirm initial records exist. Review each program, group and learner separately before teaching.</p>
     </details></section>;
   return <section className="panel admin-setup-guide" aria-label="Workspace setup checklist"><h2>Start here</h2>
     <p role="status">{steps ? completed + ' of ' + tasks.length + ' setup steps complete' : 'Checking workspace setup…'}</p>
     {steps && <><progress value={completed} max={tasks.length} aria-label="Workspace setup progress" />
     <p>{next ? 'Recommended next step: ' + next[1] : 'Your initial workspace setup is complete. You can revisit any step below.'}</p>
-    {next && <button className="primary" onClick={() => navigate(next[0])}>Continue setup: {next[1]}</button>}</>}
-    {!complete && <ol aria-label="Remaining setup steps">{tasks.filter(task => !task[3]).map(([key, title, help]) => <li key={key}><button onClick={() => navigate(key)}>{title}</button><p>{help}</p></li>)}</ol>}
+    {next && <button type="button" className="primary" disabled={!!opening} onClick={() => open(next[0])}>{opening === next[0] ? 'Opening ' + next[1] + '…' : 'Continue setup: ' + next[1]}</button>}</>}
+    {openError && <p role="alert">{openError}</p>}
+    {!complete && <ol aria-label="Remaining setup steps">{tasks.filter(task => !task[3]).map(([key, title, help]) => <li key={key}><button type="button" disabled={!!opening} onClick={() => open(key)}>{opening === key ? 'Opening ' + title + '…' : title}</button><p>{help}</p></li>)}</ol>}
     <details open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}><summary>{complete ? 'Review completed setup' : 'View completed steps'} ({completed})</summary>
-      <ol>{tasks.filter(task => task[3]).map(([key, title, help]) => <li key={key}><button onClick={() => navigate(key)}>{title}</button><strong className="admin-setup-state">Complete</strong><p>{help}</p></li>)}</ol>
+      <ol>{tasks.filter(task => task[3]).map(([key, title, help]) => <li key={key}><button type="button" disabled={!!opening} onClick={() => open(key)}>{title}</button><strong className="admin-setup-state">Complete</strong><p>{help}</p></li>)}</ol>
       {!completed && <p>No setup steps completed yet.</p>}
     </details>
     <details><summary>What do I need to add, and why?</summary>
@@ -101,7 +111,7 @@ function SetupGuide({ navigate }) {
         ['learner', 'people', 'Student / learner', 'A person who will study with you. Creating a profile does not enroll them in a batch.'],
         ['enrollment', 'attendance', 'Enrollment', 'Assign each learner to the correct section or batch before recording attendance.'],
         ['activity', 'attendance', 'Session', 'Schedule the batch, subject, date and time, then open attendance. This activity check also counts published courses.'],
-      ].map(([key, destination, title, explanation]) => <li key={key}><strong>{title}</strong><span className="admin-setup-state">{steps ? (steps[key] ? 'Added' : 'Not added yet') : 'Checking'}</span><p>{explanation}</p><button onClick={() => navigate(destination)}>Open {destination === 'academic' ? 'Academics' : destination === 'people' ? 'People' : 'Attendance'}</button></li>)}</ol>
+      ].map(([key, destination, title, explanation]) => <li key={key}><strong>{title}</strong><span className="admin-setup-state">{steps ? (steps[key] ? 'Added' : 'Not added yet') : 'Checking'}</span><p>{explanation}</p><button type="button" disabled={!!opening} onClick={() => open(destination)}>Open {destination === 'academic' ? 'Academics' : destination === 'people' ? 'People' : 'Attendance'}</button></li>)}</ol>
     </details>
     <p>Progress checks for at least one saved record, not every program or learner. Repeat enrollment for each learner and schedule sessions for each batch.</p></section>;
 }
@@ -176,13 +186,14 @@ function App({ identity, initialModules }) {
   const module = catalogue.modules.find(item => item.key === selected?.[2]);
   const locked = module && !module.enabled;
   async function navigate(key, push = true) {
-    if (key!==active && (window.dynamicFormUnsaved||window.dynamicEntryUnsaved||window.engagementUnsaved||window.learningHelpUnsaved||window.companionUnsaved||window.aiControlUnsaved) && !confirm('You have unsaved form changes. Leave this page?')) return;
+    if (key!==active && (window.dynamicFormUnsaved||window.dynamicEntryUnsaved||window.engagementUnsaved||window.learningHelpUnsaved||window.companionUnsaved||window.aiControlUnsaved) && !confirm('You have unsaved form changes. Leave this page?')) return false;
     const request = ++navigationRequest.current;
     document.body.dataset.portalNavigating = key;
+    const previousUrl = location.pathname + location.search + location.hash;
     if (push) history.pushState({}, '', key === 'overview' ? '/portal' : '/portal/' + encodeURIComponent(key));
     try {
       const fresh = await window.portalLegacy.api('/workspace/modules');
-      if (request !== navigationRequest.current) return;
+      if (request !== navigationRequest.current) return false;
       setCatalogue(fresh);
 
       setActive(key); setMobile(false);
@@ -192,8 +203,42 @@ function App({ identity, initialModules }) {
         await ensure(key);
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       }
+      return true;
+    } catch (error) {
+      if (request === navigationRequest.current && push) history.replaceState({}, '', previousUrl);
+      throw error;
     } finally {
       if (request === navigationRequest.current) delete document.body.dataset.portalNavigating;
+    }
+  }
+  async function openSetupStep(key, steps) {
+    if (!await navigate(key)) return;
+    const control = key === 'academic'
+      ? !steps?.period ? '#academic [data-open="year"]'
+        : !steps?.program ? '#school-actions [data-setup-kind="classes"]'
+        : !steps?.section ? '#school-actions [data-setup-kind="sections"]'
+        : !steps?.subject ? '#school-actions button:first-child' : ''
+      : key === 'people' && !steps?.learner ? '#people [data-open="student"]'
+      : key === 'attendance' ? !steps?.enrollment ? '#school-actions [data-setup-kind="enrollments"]'
+        : !steps?.activity ? '#school-actions [data-setup-kind="sessions"]' : '' : '';
+    const destination = key === 'workspace-settings' ? '#institution-profile'
+      : key === 'academic' ? '#academic' : key === 'people' ? '#people'
+      : key === 'attendance' ? '#attendance' : '#course-workspace';
+    let target;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      target = control && document.querySelector(control);
+      if (target && target.getClientRects().length && !target.disabled) break;
+      target = null;
+      if (!control) break;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    const section = document.querySelector(destination);
+    if (target) { target.click(); return; }
+    if (section && section.getClientRects().length) {
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const focus = section.querySelector('h2, h3, button:not(:disabled), input:not(:disabled)') || section;
+      if (!focus.hasAttribute('tabindex') && !focus.matches('button, input, a, select')) focus.tabIndex = -1;
+      focus.focus({ preventScroll: true });
     }
   }
   useEffect(() => {
@@ -236,7 +281,7 @@ function App({ identity, initialModules }) {
 
       <div className="admin-page-heading"><div><p className="eyebrow">{active.startsWith('platform-') ? 'PLATFORM ADMINISTRATION' : 'INSTITUTION WORKSPACE'}</p><h1 tabIndex="-1">{selected?.[1] || 'Page unavailable'}</h1></div>
         <span className="admin-module-badge">{platformMode ? 'Platform owner' : active==='learning-companion' ? 'AI access' : module ? (module.basic ? 'Included' : 'Subscription module') : 'Workspace'}</span></div>
-      {['overview', 'academic', 'people', 'attendance'].includes(active) && managers.includes(identity.role) && <SetupGuide navigate={navigate} />}
+      {['overview', 'academic', 'people', 'attendance'].includes(active) && managers.includes(identity.role) && <SetupGuide openStep={openSetupStep} />}
 
 
       {active === 'overview' && <Overview links={visible} catalogue={catalogue} navigate={key => navigate(key).catch(error => window.portalLegacy.notify(error.message))} />}
