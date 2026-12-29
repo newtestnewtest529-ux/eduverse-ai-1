@@ -1,6 +1,6 @@
 <?php
 namespace App\Controllers\Api\V1;
-use App\Services\{AuthService,DynamicForms,DynamicFormSchema,EnquiryJourney};
+use App\Services\{AuthService,DynamicForms,DynamicFormSchema,EnquiryJourney,AdmissionsAssistant,AiWorkforce};
 use CodeIgniter\RESTful\ResourceController;
 use DomainException;
 final class EnquiriesController extends ResourceController
@@ -39,7 +39,7 @@ final class EnquiriesController extends ResourceController
             EnquiryJourney::staff($identity,true);DynamicForms::form($identity,(int)$formId,false,true);
             $row=$db->table('enquiry_publications')->where(['tenant_id'=>$identity['tenant_id'],'form_id'=>$formId])->get()->getRowArray();
             if($row)$row['config']=json_decode($row['config'],true);
-            return ['publication'=>$row];
+            return ['publication'=>$row,'assistant_allowed'=>AiWorkforce::admissionGrant((int)$identity['tenant_id'])['allowed']];
         });
     }
     public function publish($formId)
@@ -48,7 +48,7 @@ final class EnquiriesController extends ResourceController
             EnquiryJourney::staff($identity,true);
             $db->query('SELECT id FROM dynamic_forms WHERE id=? FOR UPDATE',[$formId]);
             $form=DynamicForms::form($identity,(int)$formId,false,true);
-            $data=$this->body(['revision','version_id','slug','enabled','expires_at','fields','mapping','consent_text']);
+            $data=$this->body(['revision','version_id','slug','enabled','expires_at','fields','mapping','consent_text','assistant']);
             $old=$db->table('enquiry_publications')->where(['tenant_id'=>$identity['tenant_id'],'form_id'=>$formId])->get()->getRowArray();
             if(!is_int($data['revision']??null)||$data['revision']!==(int)($old['revision']??0))throw new DomainException('The publication changed. Reload before saving.',409);
             if(!is_string($data['slug']??null)||!preg_match('/\A[a-z][a-z0-9-]{2,79}\z/',$data['slug']))throw new DomainException('Use a public URL name of 3-80 lowercase letters, numbers or hyphens, starting with a letter.',400);
@@ -61,6 +61,10 @@ final class EnquiriesController extends ResourceController
             if($data['enabled'])EnquiryJourney::publicSchema($form,$config,(int)$identity['tenant_id']);
             elseif(!$old)throw new DomainException('Publish an available form before creating its enquiry link.',400);
             else $config=$old?json_decode($old['config'],true):$config;
+            // Older clients omit the optional assistant property; preserve previously approved content.
+            $oldConfig=$old?json_decode($old['config'],true):[];
+            if(array_key_exists('assistant',$data))$config['assistant']=AdmissionsAssistant::normalize($data['assistant']);
+            elseif(isset($oldConfig['assistant']))$config['assistant']=$oldConfig['assistant'];
             $changes=['slug'=>$data['slug'],'config'=>json_encode($config,JSON_THROW_ON_ERROR),'enabled'=>(int)$data['enabled'],'expires_at'=>$expires===null?null:str_replace('T',' ',$expires).':00','revision'=>(int)($old['revision']??0)+1,'updated_at'=>gmdate('Y-m-d H:i:s')];
             if($old)$db->table('enquiry_publications')->where('id',$old['id'])->update($changes);
             else $db->table('enquiry_publications')->insert($changes+['tenant_id'=>$identity['tenant_id'],'form_id'=>$formId]);
@@ -73,7 +77,9 @@ final class EnquiriesController extends ResourceController
         return $this->run(function()use($workspace,$slug){
             $this->rate('read:'.$this->request->getIPAddress(),120);
             $publication=EnquiryJourney::publication($workspace,$slug);
-            return ['institution'=>$publication['institution'],'definition'=>$publication['definition'],'version_id'=>$publication['version_id'],'publication_revision'=>(int)$publication['revision'],'consent_text'=>$publication['config']['consent_text']];
+            $faqs=AdmissionsAssistant::publicAnswers($publication['config']['assistant']??null);
+            if($faqs&&!AiWorkforce::admissionGrant((int)$publication['tenant_id'])['allowed'])$faqs=[];
+            return ['institution'=>$publication['institution'],'definition'=>$publication['definition'],'version_id'=>$publication['version_id'],'publication_revision'=>(int)$publication['revision'],'consent_text'=>$publication['config']['consent_text'],'assistant_faqs'=>$faqs];
         },false,true);
     }
     public function receive($workspace,$slug)

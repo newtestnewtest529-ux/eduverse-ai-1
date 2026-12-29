@@ -15201,6 +15201,29 @@ paths:
                               type: string
                               minLength: 10
                               maxLength: 1000
+                            assistant: &admissions_assistant_settings
+                              type: object
+                              additionalProperties: false
+                              properties:
+                                enabled:
+                                  type: boolean
+                                faqs: &admissions_assistant_faqs
+                                  type: array
+                                  maxItems: 20
+                                  items:
+                                    type: object
+                                    additionalProperties: false
+                                    properties:
+                                      question: {type: string, minLength: 1, maxLength: 180}
+                                      answer: {type: string, minLength: 1, maxLength: 1000}
+                                    required: [question, answer]
+                              required: [enabled, faqs]
+                              if:
+                                properties:
+                                  enabled: {const: true}
+                              then:
+                                properties:
+                                  faqs: {minItems: 1}
                           required:
                           - version_id
                           - fields
@@ -15220,6 +15243,7 @@ paths:
                       - expires_at
                       - updated_at
                     - type: 'null'
+                  assistant_allowed: {type: boolean}
                 required:
                 - publication
         '400':
@@ -15306,6 +15330,7 @@ paths:
                   type: string
                   minLength: 10
                   maxLength: 1000
+                assistant: *admissions_assistant_settings
               required:
               - revision
               - slug
@@ -15704,6 +15729,7 @@ paths:
                   version_id: *id012
                   publication_revision: *id012
                   consent_text: *id006
+                  assistant_faqs: *admissions_assistant_faqs
                 required:
                 - institution
                 - definition
@@ -20034,6 +20060,140 @@ paths:
               required:
               - share_with_teacher
               additionalProperties: false
+  /platform/ai/offers:
+    get:
+      summary: List the centrally managed AI Workforce offer catalogue (platform operators)
+      security:
+      - BearerAuth: []
+        TenantSlug: []
+      responses:
+        '200':
+          description: Offer settings and indicative INR monthly prices
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items: &workforce_offer
+                      type: object
+                      additionalProperties: false
+                      required: [key, title, description, status, enabled, implemented, monthly_price_paise, revision]
+                      properties:
+                        key: {type: string}
+                        title: {type: string}
+                        description: {type: string}
+                        status: {enum: [available, paused, planned]}
+                        enabled: {type: boolean}
+                        implemented: {type: boolean}
+                        monthly_price_paise: {type: [integer, 'null'], minimum: 0, maximum: 100000000}
+                        revision: {type: integer, minimum: 0}
+                required: [data]
+        '401': {description: Authentication required}
+        '403': {description: Platform operator required}
+        '500': {description: Storage error}
+  /platform/ai/offers/{offerKey}:
+    put:
+      summary: Update an offer's global availability and informational INR monthly price
+      security:
+      - BearerAuth: []
+        TenantSlug: []
+      parameters:
+      - name: offerKey
+        in: path
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled, monthly_price_paise, revision]
+              properties:
+                enabled: {type: boolean}
+                monthly_price_paise: {type: [integer, 'null'], minimum: 0, maximum: 100000000}
+                revision: {type: integer, minimum: 0}
+      responses:
+        '200':
+          description: Saved offer
+          content:
+            application/json:
+              schema: *workforce_offer
+        '400': {description: Invalid price or planned offer activation}
+        '401': {description: Authentication required}
+        '403': {description: Platform operator required}
+        '404': {description: Unknown offer}
+        '409': {description: Stale offer revision}
+        '413': {description: Oversized request}
+        '503': {description: Offer storage unavailable}
+  /platform/ai/workspaces/{workspaceId}/offers/admissions-assistant:
+    get:
+      summary: Read admissions assistant entitlement in the chosen workspace
+      security:
+      - BearerAuth: []
+        TenantSlug: []
+      parameters: &workforce_workspace_param
+      - name: workspaceId
+        in: path
+        required: true
+        schema: {type: integer, minimum: 1}
+      responses:
+        '200':
+          description: Effective admission offer grant
+          content:
+            application/json:
+              schema: &workforce_admission_grant
+                type: object
+                additionalProperties: false
+                required: [enabled, allowed, offer_enabled, eligible, expired, expires_at, reason, revision]
+                properties:
+                  enabled: {type: boolean}
+                  allowed: {type: boolean}
+                  offer_enabled: {type: boolean}
+                  eligible: {type: boolean}
+                  expired: {type: boolean}
+                  expires_at: {type: [string, 'null']}
+                  reason: {type: string}
+                  revision: {type: integer, minimum: 0}
+        '401': {description: Authentication required}
+        '403': {description: Platform operator required}
+        '404': {description: Unknown workspace}
+    put:
+      summary: Grant or revoke admissions assistant access independently of learning quotas
+      security:
+      - BearerAuth: []
+        TenantSlug: []
+      parameters: *workforce_workspace_param
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled, reason, revision]
+              properties:
+                enabled: {type: boolean}
+                expires_at: {type: [string, 'null'], format: date-time}
+                reason: {type: string, minLength: 1, maxLength: 500}
+                revision: {type: integer, minimum: 0}
+      responses:
+        '200':
+          description: Saved workspace grant
+          content:
+            application/json:
+              schema: *workforce_admission_grant
+        '400': {description: Invalid grant or expiry}
+        '401': {description: Authentication required}
+        '403': {description: Platform operator required}
+        '404': {description: Unknown workspace}
+        '409': {description: Stale grant revision}
+        '413': {description: Oversized request}
+        '503': {description: Grant storage unavailable}
   /platform/ai/provider:
     get:
       summary: Read platform provider metadata without revealing a saved key
@@ -20666,22 +20826,8 @@ paths:
                     - saved_source_approvals
                   catalogue:
                     type: array
-                    items:
-                      type: object
-                      properties:
-                        key: *id111
-                        title: *id111
-                        description: *id111
-                        status:
-                          type: string
-                          enum:
-                          - available
-                          - planned
-                      required:
-                      - key
-                      - title
-                      - description
-                      - status
+                    items: *workforce_offer
+                  admissions_offer: *workforce_admission_grant
                   requests:
                     type: array
                     items:
