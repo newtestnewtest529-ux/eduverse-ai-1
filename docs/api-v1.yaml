@@ -15201,6 +15201,29 @@ paths:
                               type: string
                               minLength: 10
                               maxLength: 1000
+                            assistant: &admissions_assistant_settings
+                              type: object
+                              additionalProperties: false
+                              properties:
+                                enabled:
+                                  type: boolean
+                                faqs: &admissions_assistant_faqs
+                                  type: array
+                                  maxItems: 20
+                                  items:
+                                    type: object
+                                    additionalProperties: false
+                                    properties:
+                                      question: {type: string, minLength: 1, maxLength: 180}
+                                      answer: {type: string, minLength: 1, maxLength: 1000}
+                                    required: [question, answer]
+                              required: [enabled, faqs]
+                              if:
+                                properties:
+                                  enabled: {const: true}
+                              then:
+                                properties:
+                                  faqs: {minItems: 1}
                           required:
                           - version_id
                           - fields
@@ -15220,6 +15243,7 @@ paths:
                       - expires_at
                       - updated_at
                     - type: 'null'
+                  assistant_allowed: {type: boolean}
                 required:
                 - publication
         '400':
@@ -15306,6 +15330,7 @@ paths:
                   type: string
                   minLength: 10
                   maxLength: 1000
+                assistant: *admissions_assistant_settings
               required:
               - revision
               - slug
@@ -15704,6 +15729,7 @@ paths:
                   version_id: *id012
                   publication_revision: *id012
                   consent_text: *id006
+                  assistant_faqs: *admissions_assistant_faqs
                 required:
                 - institution
                 - definition
@@ -20034,6 +20060,140 @@ paths:
               required:
               - share_with_teacher
               additionalProperties: false
+  /platform/ai/offers:
+    get:
+      summary: List the centrally managed AI Workforce offer catalogue (platform operators)
+      security:
+      - BearerAuth: []
+        TenantSlug: []
+      responses:
+        '200':
+          description: Offer settings and indicative INR monthly prices
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items: &workforce_offer
+                      type: object
+                      additionalProperties: false
+                      required: [key, title, description, status, enabled, implemented, monthly_price_paise, revision]
+                      properties:
+                        key: {type: string}
+                        title: {type: string}
+                        description: {type: string}
+                        status: {enum: [available, paused, planned]}
+                        enabled: {type: boolean}
+                        implemented: {type: boolean}
+                        monthly_price_paise: {type: [integer, 'null'], minimum: 0, maximum: 100000000}
+                        revision: {type: integer, minimum: 0}
+                required: [data]
+        '401': {description: Authentication required}
+        '403': {description: Platform operator required}
+        '500': {description: Storage error}
+  /platform/ai/offers/{offerKey}:
+    put:
+      summary: Update an offer's global availability and informational INR monthly price
+      security:
+      - BearerAuth: []
+        TenantSlug: []
+      parameters:
+      - name: offerKey
+        in: path
+        required: true
+        schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled, monthly_price_paise, revision]
+              properties:
+                enabled: {type: boolean}
+                monthly_price_paise: {type: [integer, 'null'], minimum: 0, maximum: 100000000}
+                revision: {type: integer, minimum: 0}
+      responses:
+        '200':
+          description: Saved offer
+          content:
+            application/json:
+              schema: *workforce_offer
+        '400': {description: Invalid price or planned offer activation}
+        '401': {description: Authentication required}
+        '403': {description: Platform operator required}
+        '404': {description: Unknown offer}
+        '409': {description: Stale offer revision}
+        '413': {description: Oversized request}
+        '503': {description: Offer storage unavailable}
+  /platform/ai/workspaces/{workspaceId}/offers/admissions-assistant:
+    get:
+      summary: Read admissions assistant entitlement in the chosen workspace
+      security:
+      - BearerAuth: []
+        TenantSlug: []
+      parameters: &workforce_workspace_param
+      - name: workspaceId
+        in: path
+        required: true
+        schema: {type: integer, minimum: 1}
+      responses:
+        '200':
+          description: Effective admission offer grant
+          content:
+            application/json:
+              schema: &workforce_admission_grant
+                type: object
+                additionalProperties: false
+                required: [enabled, allowed, offer_enabled, eligible, expired, expires_at, reason, revision]
+                properties:
+                  enabled: {type: boolean}
+                  allowed: {type: boolean}
+                  offer_enabled: {type: boolean}
+                  eligible: {type: boolean}
+                  expired: {type: boolean}
+                  expires_at: {type: [string, 'null']}
+                  reason: {type: string}
+                  revision: {type: integer, minimum: 0}
+        '401': {description: Authentication required}
+        '403': {description: Platform operator required}
+        '404': {description: Unknown workspace}
+    put:
+      summary: Grant or revoke admissions assistant access independently of learning quotas
+      security:
+      - BearerAuth: []
+        TenantSlug: []
+      parameters: *workforce_workspace_param
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled, reason, revision]
+              properties:
+                enabled: {type: boolean}
+                expires_at: {type: [string, 'null'], format: date-time}
+                reason: {type: string, minLength: 1, maxLength: 500}
+                revision: {type: integer, minimum: 0}
+      responses:
+        '200':
+          description: Saved workspace grant
+          content:
+            application/json:
+              schema: *workforce_admission_grant
+        '400': {description: Invalid grant or expiry}
+        '401': {description: Authentication required}
+        '403': {description: Platform operator required}
+        '404': {description: Unknown workspace}
+        '409': {description: Stale grant revision}
+        '413': {description: Oversized request}
+        '503': {description: Grant storage unavailable}
   /platform/ai/provider:
     get:
       summary: Read platform provider metadata without revealing a saved key
@@ -20666,22 +20826,8 @@ paths:
                     - saved_source_approvals
                   catalogue:
                     type: array
-                    items:
-                      type: object
-                      properties:
-                        key: *id111
-                        title: *id111
-                        description: *id111
-                        status:
-                          type: string
-                          enum:
-                          - available
-                          - planned
-                      required:
-                      - key
-                      - title
-                      - description
-                      - status
+                    items: *workforce_offer
+                  admissions_offer: *workforce_admission_grant
                   requests:
                     type: array
                     items:
@@ -20942,6 +21088,93 @@ paths:
         '409':
           description: Revision conflict; reload before retrying
 
+  /ai/workforce/test-billing:
+    get:
+      summary: List only the authorized workspace's test orders and priced eligible offers
+      security: [{BearerAuth: [], TenantSlug: []}]
+      parameters:
+      - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 999999}}
+      responses:
+        '200':
+          description: Workspace sandbox ledger (never actual income)
+          content: {application/json: {schema: {$ref: '#/components/schemas/AiWorkforceTestLedger'}}}
+        '401': {description: Sign in required}
+        '403': {description: Workspace manager required}
+  /ai/workforce/test-checkout:
+    post:
+      summary: Create or return an idempotent one-time Razorpay test order; no entitlement change
+      security: [{BearerAuth: [], TenantSlug: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [offer_key, offer_revision, request_key]
+              properties:
+                offer_key: {type: string}
+                offer_revision: {type: integer, minimum: 1}
+                request_key: {type: string, pattern: '^[A-Za-z0-9_-]{8,64}$'}
+      responses:
+        '200':
+          description: Durable test order; uncertain status requires reconciliation, not retrying provider creation
+          content: {application/json: {schema: {$ref: '#/components/schemas/AiWorkforceTestOrder'}}}
+        '400': {description: Invalid quote}
+        '401': {description: Sign in required}
+        '403': {description: Active workspace manager required}
+        '409': {description: Stale quote, conflicting request, ineligible offer, or existing open order}
+        '503': {description: Test checkout not configured or storage unavailable}
+  /platform/ai/workforce/test-billing:
+    get:
+      summary: Platform operator sandbox payment ledger
+      security: [{BearerAuth: [], TenantSlug: []}]
+      parameters:
+      - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 999999}}
+      - {name: tenant_id, in: query, schema: {type: integer, minimum: 1, maximum: 999999999}}
+      responses:
+        '200':
+          description: Test orders across workspaces or in the selected workspace
+          content: {application/json: {schema: {$ref: '#/components/schemas/AiWorkforceTestLedger'}}}
+        '401': {description: Sign in required}
+        '403': {description: Platform operator required}
+  /platform/ai/workforce/test-billing/{orderId}/reconcile:
+    post:
+      summary: Read back a test order from Razorpay using test keys only; does not create or charge
+      security: [{BearerAuth: [], TenantSlug: []}]
+      parameters:
+      - {name: orderId, in: path, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: Reconciled test order
+          content: {application/json: {schema: {$ref: '#/components/schemas/AiWorkforceTestOrder'}}}
+        '401': {description: Sign in required}
+        '403': {description: Platform operator required}
+        '404': {description: Unknown order}
+        '409': {description: Provider mismatch or unresolved creation}
+        '503': {description: Test provider unavailable}
+  /webhooks/razorpay/workforce-test:
+    post:
+      summary: Receive signed test Payment Link events; raw-body HMAC and test-key readback required
+      security: []
+      parameters:
+      - {name: X-Razorpay-Signature, in: header, required: true, schema: {type: string, pattern: '^[a-f0-9]{64}$'}}
+      - {name: X-Razorpay-Event-Id, in: header, required: true, schema: {type: string, maxLength: 100}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Accepted or safely ignored event
+          content: {application/json: {schema: {type: object, required: [received], properties: {received: {type: boolean, const: true}}}}}
+        '400': {description: Malformed event}
+        '401': {description: Invalid signature}
+        '403': {description: Unexpected account}
+        '409': {description: Conflicting event or mismatched quote/payment}
+        '413': {description: Webhook too large}
+        '503': {description: Test credentials or provider unavailable}
 components:
   securitySchemes:
     BearerAuth:
@@ -20952,6 +21185,59 @@ components:
       in: header
       name: X-Tenant-Slug
   schemas:
+    AiWorkforceTestOrder:
+      type: object
+      additionalProperties: false
+      required: [id, tenant_id, workspace, offer_key, offer_revision, amount_paise, currency, reference_id, link_id, payment_id, status, checkout_url, created_at, updated_at, paid_at, mode]
+      properties:
+        id: {type: integer, minimum: 1}
+        tenant_id: {type: integer, minimum: 1}
+        workspace: {type: [string, 'null']}
+        offer_key: {type: string}
+        offer_revision: {type: integer, minimum: 1}
+        amount_paise: {type: integer, minimum: 100, maximum: 100000000}
+        currency: {type: string, const: INR}
+        reference_id: {type: string, pattern: '^evw_[a-f0-9]{32}$'}
+        link_id: {type: [string, 'null']}
+        payment_id: {type: [string, 'null']}
+        status: {type: string, enum: [creating, uncertain, pending, paid, expired, cancelled]}
+        checkout_url: {type: [string, 'null'], pattern: '^https://rzp[.]io/[A-Za-z0-9/_-]+$'}
+        created_at: {type: string}
+        updated_at: {type: string}
+        paid_at: {type: [string, 'null']}
+        mode: {type: string, const: test}
+    AiWorkforceTestLedger:
+      type: object
+      additionalProperties: false
+      required: [mode, checkout_ready, offers, data, page, has_more, totals]
+      properties:
+        mode: {type: string, const: test}
+        checkout_ready: {type: boolean}
+        offers:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [key, title, revision, amount_paise]
+            properties:
+              key: {type: string}
+              title: {type: string}
+              revision: {type: integer, minimum: 1}
+              amount_paise: {type: integer, minimum: 100, maximum: 100000000}
+        data:
+          type: array
+          maxItems: 20
+          items: {$ref: '#/components/schemas/AiWorkforceTestOrder'}
+        page: {type: integer, minimum: 1}
+        has_more: {type: boolean}
+        totals:
+          type: object
+          additionalProperties: false
+          required: [orders, paid, captured_paise]
+          properties:
+            orders: {type: integer, minimum: 0}
+            paid: {type: integer, minimum: 0}
+            captured_paise: {type: integer, minimum: 0}
     LearnerCreationCalendar:
       type: object
       additionalProperties: false
