@@ -107,6 +107,11 @@ $routes->group('api/v1', ['namespace' => 'App\\Controllers\\Api\\V1'], static fu
     $routes->post('platform/ai/provider/check', 'AiControlController::checkPlatformProvider', ['filter'=>'apiAuth']);
     $routes->get('platform/ai/workspaces', 'AiControlController::grantList', ['filter'=>'apiAuth']);
     $routes->put('platform/ai/workspaces/(:num)/grant', 'AiControlController::saveGrant/$1', ['filter'=>'apiAuth']);
+    $routes->get('platform/ai/workforce/test-billing', 'AiWorkforceBillingController::platform', ['filter'=>'apiAuth']);
+    $routes->post('platform/ai/workforce/test-billing/(:num)/reconcile', 'AiWorkforceBillingController::reconcile/$1', ['filter'=>'apiAuth']);
+    $routes->get('ai/workforce/test-billing', 'AiWorkforceBillingController::workspace', ['filter'=>'apiAuth']);
+    $routes->post('ai/workforce/test-checkout', 'AiWorkforceBillingController::checkout', ['filter'=>'apiAuth']);
+    $routes->post('webhooks/razorpay/workforce-test', 'AiWorkforceBillingController::webhook');
     $routes->get('platform/ai/offers', 'AiControlController::offers', ['filter'=>'apiAuth']);
     $routes->put('platform/ai/offers/(:segment)', 'AiControlController::saveOffer/$1', ['filter'=>'apiAuth']);
     $routes->get('platform/ai/workspaces/(:num)/offers/admissions-assistant', 'AiControlController::workspaceAdmissionOffer/$1', ['filter'=>'apiAuth']);

@@ -21088,6 +21088,93 @@ paths:
         '409':
           description: Revision conflict; reload before retrying
 
+  /ai/workforce/test-billing:
+    get:
+      summary: List only the authorized workspace's test orders and priced eligible offers
+      security: [{BearerAuth: [], TenantSlug: []}]
+      parameters:
+      - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 999999}}
+      responses:
+        '200':
+          description: Workspace sandbox ledger (never actual income)
+          content: {application/json: {schema: {$ref: '#/components/schemas/AiWorkforceTestLedger'}}}
+        '401': {description: Sign in required}
+        '403': {description: Workspace manager required}
+  /ai/workforce/test-checkout:
+    post:
+      summary: Create or return an idempotent one-time Razorpay test order; no entitlement change
+      security: [{BearerAuth: [], TenantSlug: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [offer_key, offer_revision, request_key]
+              properties:
+                offer_key: {type: string}
+                offer_revision: {type: integer, minimum: 1}
+                request_key: {type: string, pattern: '^[A-Za-z0-9_-]{8,64}$'}
+      responses:
+        '200':
+          description: Durable test order; uncertain status requires reconciliation, not retrying provider creation
+          content: {application/json: {schema: {$ref: '#/components/schemas/AiWorkforceTestOrder'}}}
+        '400': {description: Invalid quote}
+        '401': {description: Sign in required}
+        '403': {description: Active workspace manager required}
+        '409': {description: Stale quote, conflicting request, ineligible offer, or existing open order}
+        '503': {description: Test checkout not configured or storage unavailable}
+  /platform/ai/workforce/test-billing:
+    get:
+      summary: Platform operator sandbox payment ledger
+      security: [{BearerAuth: [], TenantSlug: []}]
+      parameters:
+      - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 999999}}
+      - {name: tenant_id, in: query, schema: {type: integer, minimum: 1, maximum: 999999999}}
+      responses:
+        '200':
+          description: Test orders across workspaces or in the selected workspace
+          content: {application/json: {schema: {$ref: '#/components/schemas/AiWorkforceTestLedger'}}}
+        '401': {description: Sign in required}
+        '403': {description: Platform operator required}
+  /platform/ai/workforce/test-billing/{orderId}/reconcile:
+    post:
+      summary: Read back a test order from Razorpay using test keys only; does not create or charge
+      security: [{BearerAuth: [], TenantSlug: []}]
+      parameters:
+      - {name: orderId, in: path, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: Reconciled test order
+          content: {application/json: {schema: {$ref: '#/components/schemas/AiWorkforceTestOrder'}}}
+        '401': {description: Sign in required}
+        '403': {description: Platform operator required}
+        '404': {description: Unknown order}
+        '409': {description: Provider mismatch or unresolved creation}
+        '503': {description: Test provider unavailable}
+  /webhooks/razorpay/workforce-test:
+    post:
+      summary: Receive signed test Payment Link events; raw-body HMAC and test-key readback required
+      security: []
+      parameters:
+      - {name: X-Razorpay-Signature, in: header, required: true, schema: {type: string, pattern: '^[a-f0-9]{64}$'}}
+      - {name: X-Razorpay-Event-Id, in: header, required: true, schema: {type: string, maxLength: 100}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: Accepted or safely ignored event
+          content: {application/json: {schema: {type: object, required: [received], properties: {received: {type: boolean, const: true}}}}}
+        '400': {description: Malformed event}
+        '401': {description: Invalid signature}
+        '403': {description: Unexpected account}
+        '409': {description: Conflicting event or mismatched quote/payment}
+        '413': {description: Webhook too large}
+        '503': {description: Test credentials or provider unavailable}
 components:
   securitySchemes:
     BearerAuth:
@@ -21098,6 +21185,59 @@ components:
       in: header
       name: X-Tenant-Slug
   schemas:
+    AiWorkforceTestOrder:
+      type: object
+      additionalProperties: false
+      required: [id, tenant_id, workspace, offer_key, offer_revision, amount_paise, currency, reference_id, link_id, payment_id, status, checkout_url, created_at, updated_at, paid_at, mode]
+      properties:
+        id: {type: integer, minimum: 1}
+        tenant_id: {type: integer, minimum: 1}
+        workspace: {type: [string, 'null']}
+        offer_key: {type: string}
+        offer_revision: {type: integer, minimum: 1}
+        amount_paise: {type: integer, minimum: 100, maximum: 100000000}
+        currency: {type: string, const: INR}
+        reference_id: {type: string, pattern: '^evw_[a-f0-9]{32}$'}
+        link_id: {type: [string, 'null']}
+        payment_id: {type: [string, 'null']}
+        status: {type: string, enum: [creating, uncertain, pending, paid, expired, cancelled]}
+        checkout_url: {type: [string, 'null'], pattern: '^https://rzp[.]io/[A-Za-z0-9/_-]+$'}
+        created_at: {type: string}
+        updated_at: {type: string}
+        paid_at: {type: [string, 'null']}
+        mode: {type: string, const: test}
+    AiWorkforceTestLedger:
+      type: object
+      additionalProperties: false
+      required: [mode, checkout_ready, offers, data, page, has_more, totals]
+      properties:
+        mode: {type: string, const: test}
+        checkout_ready: {type: boolean}
+        offers:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [key, title, revision, amount_paise]
+            properties:
+              key: {type: string}
+              title: {type: string}
+              revision: {type: integer, minimum: 1}
+              amount_paise: {type: integer, minimum: 100, maximum: 100000000}
+        data:
+          type: array
+          maxItems: 20
+          items: {$ref: '#/components/schemas/AiWorkforceTestOrder'}
+        page: {type: integer, minimum: 1}
+        has_more: {type: boolean}
+        totals:
+          type: object
+          additionalProperties: false
+          required: [orders, paid, captured_paise]
+          properties:
+            orders: {type: integer, minimum: 0}
+            paid: {type: integer, minimum: 0}
+            captured_paise: {type: integer, minimum: 0}
     LearnerCreationCalendar:
       type: object
       additionalProperties: false
