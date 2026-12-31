@@ -29,5 +29,11 @@ namespace {
     denied(fn()=>W::open($sealed,1,$workspace,$install));
     check(W::validToken('wf2_'.str_repeat('d',64)));
     check(!W::validToken('wfp_'.str_repeat('d',43)));
+    putenv('EDUVERSE_WORKFORCE_ORIGIN=https://workforce.example.test/');
+    check(W::assistedUrl($workspace,'active')==='https://workforce.example.test/?connect=1&workspace='.$workspace);
+    check(W::assistedUrl($workspace,'paused')===null);
+    check(W::assistedUrl('invalid','active')===null);
+    putenv('EDUVERSE_WORKFORCE_ORIGIN=https://user:pass@workforce.example.test');
+    check(W::assistedUrl($workspace,'active')===null);
     echo "Workforce credential contract passed.\n";
 }
