@@ -34,7 +34,7 @@ export default function CentralConnections({api}){
   <section className="aic-card">
    <h3>Central Workforce connection</h3>
    {error&&<div className="aic-alert" role="alert">{error}</div>}{notice&&<div className="aic-notice" role="status">{notice}</div>}
-   {!tenant?<p>Select an institution to connect.</p>:!status?<p role="status">Loading connection…</p>:<>
+   {!tenant?<p>Select an institution to connect.</p>:!status||String(status.tenant_id)!==tenant?<p role="status">Loading connection…</p>:<>
     <h4>{status.name}</h4>
     <p>Institution reference: <code>{status.external_ref}</code></p>
     <p>Status: <strong>{status.status}</strong> · Credential: {status.credential_source}</p>
@@ -51,6 +51,11 @@ export default function CentralConnections({api}){
      {status.status==='active'&&<button disabled={busy} onClick={()=>{if(confirm('Pause this link? When global enforcement is enabled, new central AI requests will be denied.'))action('pause',{});}}>Pause</button>}
      <button disabled={busy} onClick={()=>setRefresh(n=>n+1)}>Refresh status</button>
     </div>
+    {status.status==='active'&&status.assisted_url&&<section className="aic-small-note">
+     <h4>WhatsApp messaging</h4>
+     <p>Open this institution’s consent-based messaging workspace. Use assisted messaging without a Cloud API token, or manage official campaigns there. Workforce requires its own authorized sign-in; no student records or connector credentials are transferred.</p>
+     <a href={status.assisted_url} target="_blank" rel="noopener noreferrer">Open AI Workforce Connect ↗</a>
+    </section>}
     <p className="aic-small-note">Pairing does not enable the AI provider, purchase credits, or bypass local eduVerse learning and learner authorization controls. Manage offer allowances in Workforce.</p>
    </>}
   </section>
