@@ -38,6 +38,13 @@ final class CentralWorkforce
         }
         return rtrim($origin, '/');
     }
+    /** A navigation URL only. No connector credentials or customer data pass to the browser. */
+    public static function assistedUrl(?string $workspace, string $status): ?string
+    {
+        if ($status !== 'active' || !$workspace || !self::workspaceId($workspace)) return null;
+        try { return self::origin().'/?connect=1&workspace='.rawurlencode($workspace); }
+        catch (\DomainException) { return null; }
+    }
     public static function validToken(string $token): bool
     {
         return preg_match('/\A(?:wf_[A-Za-z0-9_-]{43}|wf2_[a-f0-9]{64})\z/', $token) === 1;
@@ -184,7 +191,8 @@ final class CentralWorkforce
             'external_ref'=>'eduverse:'.$tenant,'workspace_id'=>$link['workspace_id']??null,
             'status'=>$link['status']??'unlinked','installation_id'=>$stored['installation_id']??null,
             'credential_source'=>$stored?'encrypted':($link?'legacy':'none'),
-            'pairing_ready'=>$ready,'enforcement_enabled'=>self::enabled()];
+            'pairing_ready'=>$ready,'enforcement_enabled'=>self::enabled(),
+            'assisted_url'=>self::assistedUrl($link['workspace_id']??null,$link['status']??'unlinked')];
     }
     private static function snapshot(int $tenant,$db): array
     {
